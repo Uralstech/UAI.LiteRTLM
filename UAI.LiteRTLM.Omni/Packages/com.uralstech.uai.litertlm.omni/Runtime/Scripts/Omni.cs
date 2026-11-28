@@ -337,6 +337,16 @@ namespace Uralstech.UAI.LiteRTLM.Omni
             LockedExecute(handle => OmniH.litert_omni_asr_engine_settings_set_hint_kernel_batch_size(
                 handle, batchSize));
 
+        /// <summary>Sets Whisper's language using a BCP-47 tag or Whisper language code, such as "en-US" or "fr".</summary>
+        /// <remarks>Supported only for Whisper ASR. An empty string restores the model default.</remarks>
+        public void SetLanguage(string language)
+        {
+            if (language is null)
+                throw new ArgumentNullException(nameof(language));
+            LockedExecute(handle => OmniH.litert_omni_asr_engine_settings_set_language(
+                handle, language));
+        }
+
         /// <summary>Sets the ASR overlap ratio in the range [0, 1).</summary>
         public void SetOverlapRatio(float overlapRatio) =>
             LockedExecute(handle => OmniH.litert_omni_asr_engine_settings_set_overlap_ratio(

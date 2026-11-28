@@ -155,6 +155,10 @@ namespace Uralstech.UAI.LiteRTLM.Omni.Native
             OmniAsrEngineSettingsHandle settings, int batchSize);
 
         [DllImport(Core.Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern StatusCode litert_omni_asr_engine_settings_set_language(
+            OmniAsrEngineSettingsHandle settings, [MarshalAs(UnmanagedType.LPUTF8Str)] string? language);
+
+        [DllImport(Core.Lib, CallingConvention = CallingConvention.Cdecl)]
         public static extern StatusCode litert_omni_asr_engine_settings_set_overlap_ratio(
             OmniAsrEngineSettingsHandle settings, float overlapRatio);
 
