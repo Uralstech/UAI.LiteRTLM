@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 51dac433aad7e43948e66bffa1d2cd67
+guid: 4ca15b6443ffd48a591b99b663fedd03
 PluginImporter:
   externalObjects: {}
   serializedVersion: 3
@@ -55,7 +55,7 @@ PluginImporter:
         AddToEmbeddedBinaries: true
         CPU: ARM64, ARM64Simulator
         CompileFlags: 
-        FrameworkDependencies: AudioToolbox;AVFoundation;CoreFoundation;Foundation;Security;UIKit;AVFAudio;Metal;
+        FrameworkDependencies: AudioToolbox;AVFoundation;CoreFoundation;Foundation;Security;UIKit;Metal;
         XcodeProjectType: All
   userData: 
   assetBundleName: 
