@@ -10,8 +10,7 @@ set "PLUGIN_DIR=..\..\UAI.LiteRTLM\Packages\com.uralstech.uai.litertlm\Runtime\P
 set "BUILD_DIR=.\bazel-bin\c"
 set "BAZEL_OUT=%DRIVE%\bzl"
 
-set "PREBUILT_LIBS_COMMON=libLiteRt libGemmaModelConstraintProvider"
-set "PREBUILT_LIBS_PC=libLiteRtWebGpuAccelerator webgpu_dawn"
+set "PREBUILT_LIBS_COMMON=libGemmaModelConstraintProvider"
 
 goto :main
 
@@ -37,7 +36,7 @@ copy /y "%COPY_SRC%" "%COPY_DST%"
 
 exit /b 0
 
-:copy_libs
+:copy_common_libs
 set "BUILT_SYMBOL=%~1"
 set "PLATFORM=%~2"
 set "ARCH=%~3"
@@ -86,23 +85,21 @@ exit /b 0
 
 :: ----------------- APPLY VERSION SPECIFIC PATCH(ES) ------------------
 
-set "LITERTLM_PATCH=../Patches/v0.19.1.patch"
+set "LITERTLM_PATCH=..\Patches\v0.20.0.patch"
 git apply "%LITERTLM_PATCH%"
 
 
 :: ------------------------------ Windows ------------------------------
 
-:: Note: Set $env:BAZEL_SH, JAVA_HOME before running.
-:: Note: Unity needs to load the WebGPU accelerators on startup for
-:: litert-lm.dll to register it.
+:: Note: Set $env:BAZEL_SH, JAVA_HOME before running + you need WSL
+:: Note: Unity needs to load the webgpu_dawn on startup or litert-lm.dll
+:: will crash the entire process when trying to load it.
 
-call :build windows                             ^
-    "--define=litert_runtime_link_mode=dynamic" ^
-    "--define=disable_static_gpu_samplers=true"
+call :build windows
 
 if errorlevel 1 exit /b 1
 
-call :copy_libs "litert-lm" windows x86_64 dll Windows "%PREBUILT_LIBS_PC%"
+call :copy_common_libs "litert-lm" windows x86_64 dll Windows "webgpu_dawn"
 call :copy_windows_x64_libs
 
 echo LITERT_LM_REV = "%HEAD_COMMIT%" > "%PLUGIN_DIR%\.build_sources.windows_x64.txt"

@@ -164,8 +164,8 @@ package_xcframeworks_ios() {
 
 # ----------------- APPLY VERSION SPECIFIC PATCH(ES) ------------------
 
-# LITERTLM_PATCH="../Patches/v0.20.0.patch"
-# git apply "${LITERTLM_PATCH}"
+LITERTLM_PATCH="../Patches/v0.20.0.patch"
+git apply "${LITERTLM_PATCH}"
 
 
 # Set ANDROID_NDK_HOME before running this
@@ -197,4 +197,4 @@ package_xcframeworks_ios "${ios_out}" "arm64 sim_arm64" || exit 1
 
 echo "LITERT_LM_REV = \"${HEAD_COMMIT}\"" > "${PLUGIN_DIR}/.build_sources.arm64.txt"
 
-# git apply -R "${LITERTLM_PATCH}"
+git apply -R "${LITERTLM_PATCH}"
