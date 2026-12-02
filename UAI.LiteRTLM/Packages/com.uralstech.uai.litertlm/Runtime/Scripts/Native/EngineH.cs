@@ -84,7 +84,7 @@ namespace Uralstech.UAI.LiteRTLM.Native
     public static class EngineH
     {
         public const int LiteRTLMTargetVersionMajor = 1;
-        public const int LiteRTLMTargetVersionMinor = 0;
+        public const int LiteRTLMTargetVersionMinor = 1;
         public const int LiteRTLMTargetVersionPatch = 0;
 
         /// <summary>
@@ -110,6 +110,23 @@ namespace Uralstech.UAI.LiteRTLM.Native
         /// <summary>
         /// Creates LiteRT LM Sampler Parameters with a specific sampler type.
         /// </summary>
+        /// <remarks>
+        /// Numeric fields are zero-initialized (<c>top_k = 0</c>, <c>top_p = 0.0f</c>,
+        /// <c>temperature = 0.0f</c>, <c>seed = 0</c>). Before creating a session or conversation:
+        /// <list type="bullet">
+        /// <item>
+        /// <description><see cref="SamplerType.Greedy"/> and <see cref="SamplerType.Unspecified"/> are valid as-is.</description>
+        /// </item>
+        /// <item>
+        /// <description><see cref="SamplerType.TopK"/> requires <c>top_k &gt;= 1</c> via
+        /// <see cref="litert_lm_sampler_params_set_top_k"/> (and optional <c>temperature &gt;= 0</c>, <c>seed</c>).</description>
+        /// </item>
+        /// <item>
+        /// <description><see cref="SamplerType.TopP"/> requires <c>top_k &gt;= 1</c>, <c>top_p</c> in <c>[0, 1]</c>, and
+        /// finite <c>temperature &gt;= 0</c>.</description>
+        /// </item>
+        /// </list>
+        /// </remarks>
         /// <param name="type">The sampler type to use.</param>
         /// <param name="outParams">
         /// On success, receives the created parameters, owned by the caller; release with
@@ -312,6 +329,41 @@ namespace Uralstech.UAI.LiteRTLM.Native
         public static extern StatusCode litert_lm_speculative_decoding_config_set_mode(
             SpeculativeDecodingConfigHandle config, SpeculativeDecodingMode mode);
 
+        /// <summary>
+        /// Sets the lenience factor <c>c</c> in <c>[0, 1]</c> of the speculative decoding acceptance test.
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// <b>WARNING:</b> Any <c>c &gt; 0</c> gives up the quality guarantee of speculative decoding.
+        /// With <c>c = 0</c> (the default), speculative decoding is lossless: emitted tokens
+        /// follow the session's sampling distribution <c>p</c>, the same as without
+        /// speculative decoding.
+        /// </para>
+        /// <para>
+        /// With <c>c &gt; 0</c>, a drafted token that differs from the verifier's sample is still
+        /// accepted with probability <c>c</c>, so emitted tokens follow
+        /// <c>(1 - c) * p + c * delta(draft)</c> and can differ from what the model
+        /// itself would produce. Only set <c>c &gt; 0</c> if lower output quality is an
+        /// acceptable price for speed; <c>c = 1</c> accepts every drafted token.
+        /// </para>
+        /// <para>
+        /// If unset, the session inherits the engine's lenience, and the engine's
+        /// lenience defaults to <c>0</c>. The NPU backend does not support lenience: it logs a
+        /// warning and stays exact.
+        /// </para>
+        /// </remarks>
+        /// <param name="config">The config to modify.</param>
+        /// <param name="lenience">The lenience factor, in <c>[0, 1]</c>.</param>
+        /// <returns>
+        /// <see cref="StatusCode.Ok"/> on success, or <see cref="StatusCode.InvalidArgument"/>
+        /// if <paramref name="config"/> is invalid or <paramref name="lenience"/>
+        /// is outside <c>[0, 1]</c> or <see cref="float.NaN"/>. An invalid
+        /// <paramref name="lenience"/> leaves the config unchanged.
+        /// </returns>
+        [DllImport(Core.Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern StatusCode litert_lm_speculative_decoding_config_set_lenience(
+            SpeculativeDecodingConfigHandle config, float lenience);
+        
         /// <summary>
         /// Sets the speculative decoding config of this session, which overrides the
         /// engine's config (see <see cref="litert_lm_engine_settings_set_speculative_decoding_config"/>).
@@ -847,6 +899,26 @@ namespace Uralstech.UAI.LiteRTLM.Native
             EngineSettingsHandle settings, [MarshalAs(UnmanagedType.LPUTF8Str)] string libDir);
 
         /// <summary>
+        /// Restricts the main executor to the given model signatures, for example
+        /// <c>{"prefill_1024", "decode"}</c>. Only the selected signatures are compiled for
+        /// the backend and used for inference. To run complete token generation, keep
+        /// at least one prefill signature and <c>"decode"</c> in the selection. When MTP is
+        /// enabled, make sure <c>"verify"</c> is also included. By default, every signature
+        /// of the model is used.
+        /// </summary>
+        /// <param name="settings">The engine settings.</param>
+        /// <param name="signatures">The signature keys to select.</param>
+        /// <param name="numSignatures">The number of entries in <paramref name="signatures"/>.</param>
+        /// <returns>
+        /// <see cref="StatusCode.Ok"/> on success, or <see cref="StatusCode.InvalidArgument"/>
+        /// if <paramref name="settings"/> is invalid, <paramref name="signatures"/> or one of its entries is
+        /// <see langword="null"/>, or <paramref name="numSignatures"/> is <c>0</c>.
+        /// </returns>
+        [DllImport(Core.Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern StatusCode litert_lm_engine_settings_set_selected_signatures(
+            EngineSettingsHandle settings, IntPtr[] signatures, UIntPtr numSignatures);
+        
+        /// <summary>
         /// Sets the activation data type.
         /// </summary>
         /// <param name="settings">The engine settings.</param>
@@ -1297,6 +1369,20 @@ namespace Uralstech.UAI.LiteRTLM.Native
         /// <summary>
         /// Scores the target text after the prefill process is done.
         /// </summary>
+        /// <remarks>
+        /// <para>
+        /// Pass one target text, or several target texts that are each a single token.
+        /// Several targets are all scored from the logits of one decode step. Scores are
+        /// returned in the order of <c>target_text</c>; each one is the log likelihood of the
+        /// target text given the prefilled context.
+        /// </para>
+        /// <para>
+        /// Every call changes the model memory: it consumes the session's pending input
+        /// token, and for a multi-token target it also writes every target token except
+        /// the last one. Rewind the session (for example with <see cref="litert_lm_session_rewind_to_checkpoint"/>)
+        /// before running further prefill or decode on it.
+        /// </para>
+        /// </remarks>
         /// <param name="session">The session to use.</param>
         /// <param name="targetText">An array of target text strings to score.</param>
         /// <param name="numTargets">
@@ -1313,8 +1399,9 @@ namespace Uralstech.UAI.LiteRTLM.Native
         /// <returns>
         /// <see cref="StatusCode.Ok"/> on success, or another <see cref="StatusCode"/> on failure.
         /// <see cref="StatusCode.InvalidArgument"/> if <paramref name="session"/> is invalid,
-        /// <paramref name="targetText"/> is <see langword="null"/>, or
-        /// <paramref name="numTargets"/> is 0; otherwise the runtime error.
+        /// <paramref name="targetText"/> is <see langword="null"/>, <paramref name="numTargets"/> is 0,
+        /// or <paramref name="numTargets"/> is greater than 1 and a target text is not a single token;
+        /// otherwise the runtime error.
         /// </returns>
         [DllImport(Core.Lib, CallingConvention = CallingConvention.Cdecl)]
         public static extern StatusCode litert_lm_session_run_text_scoring(
@@ -1577,11 +1664,13 @@ namespace Uralstech.UAI.LiteRTLM.Native
             BenchmarkInfoHandle benchmarkInfo, out double outSeconds);
 
         /// <summary>
-        /// Returns the total initialization time in seconds.
+        /// Returns the total initialization time in seconds: the time to create the
+        /// engine. Session and conversation creation are not included.
         /// </summary>
         /// <param name="benchmarkInfo">The benchmark info object.</param>
         /// <param name="outSeconds">
-        /// On success, receives the total initialization time in seconds; not written on failure.
+        /// On success, receives the total initialization time in seconds, or 0 if the engine didn't report it;
+        /// not written on failure.
         /// </param>
         /// <returns>
         /// <see cref="StatusCode.Ok"/> on success, or another <see cref="StatusCode"/> on failure.

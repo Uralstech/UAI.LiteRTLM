@@ -56,12 +56,17 @@ namespace Uralstech.UAI.LiteRTLM
             engine.LockedExecute(handle =>
                 ExperimentalH.litert_lm_experimental_engine_update_gpu_enable_metal_residency_set(handle, enableMetalResidencySet));
         }
-
-        /// <summary>Checks whether the LiteRT-LM runtime binary was built with the debugger tracing backend enabled.</summary>
-        public static bool IsDebuggerEnabled()
+        
+        /// <summary>Sets whether to enable the AI Edge Debugger. Defaults to <see langword="false"/>.</summary>
+        /// <param name="settings">The engine settings.</param>
+        /// <param name="enableDebugger">Whether to enable the AI Edge Debugger.</param>
+        public static void SetEnableDebugger(this EngineSettings settings, bool enableDebugger)
         {
-            LiteRTLMException.Check(ExperimentalH.litert_lm_experimental_is_debugger_enabled(out bool enabled));
-            return enabled;
+            if (settings is null)
+                throw new ArgumentNullException(nameof(settings));
+
+            settings.LockedExecute(handle =>
+                ExperimentalH.litert_lm_experimental_engine_settings_set_enable_debugger(handle, enableDebugger));
         }
 
         /// <summary>Returns debug info for the session, or <see langword="null"/> if debugging is unsupported or disabled.</summary>

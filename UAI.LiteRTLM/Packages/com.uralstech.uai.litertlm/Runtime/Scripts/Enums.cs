@@ -54,20 +54,27 @@ namespace Uralstech.UAI.LiteRTLM
 
     /// <remarks>Represents the type of sampler.</remarks>
     public enum SamplerType : int
-    {
-        /// <summary>Default fallback/unspecified.</summary>
-        Unspecified = 0,
-
-        /// <summary>Probabilistically pick among the top k tokens.</summary>
-        TopK        = 1,
-
+    { 
         /// <summary>
-        /// Probabilistically pick among the tokens such that the sum is greater
-        /// than or equal to p tokens after first performing top-k sampling.
+        /// Default fallback/unspecified: uses the model metadata's default sampler
+        /// parameters when present, or greedy decoding otherwise.
+        /// </summary>
+        Unspecified = 0,
+        /// <summary>
+        /// Probabilistically pick among the top <c>top_k</c> tokens (<c>top_k &gt;= 1</c>) scaled
+        /// by <c>temperature</c> (<c>&gt;= 0</c>, where <c>0</c> selects argmax). <c>top_p</c> is ignored.
+        /// </summary>
+        TopK        = 1,
+        /// <summary>
+        /// Probabilistically pick from the smallest prefix of the top <c>top_k</c> tokens
+        /// (<c>top_k &gt;= 1</c>) whose cumulative probability mass is <c>&gt;= top_p</c> (<c>[0, 1]</c>),
+        /// scaled by <c>temperature</c> (<c>&gt;= 0</c>, where <c>0</c> selects argmax).
         /// </summary>
         TopP        = 2,
-
-        /// <summary>Pick the token with maximum logit (i.e., argmax).</summary>
+        /// <summary>
+        /// Pick the token with maximum logit (i.e., argmax). <c>top_k</c>, <c>top_p</c>,
+        /// <c>temperature</c>, and <c>seed</c> are ignored.
+        /// </summary>
         Greedy      = 3,
     }
 

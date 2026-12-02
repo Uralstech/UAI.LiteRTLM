@@ -183,6 +183,23 @@ namespace Uralstech.UAI.LiteRTLM
         public void SetConstraint(ConstraintType constraintType, string? constraintString) =>
             LockedExecute(handle => ConversationH.litert_lm_conversation_optional_args_set_constraint(
                 handle, constraintType, constraintString));
+
+        /// <summary>
+        /// Sets the tool choice for one message. It is only used when constrained
+        /// decoding is enabled and the conversation has tools. Without it, the model's
+        /// default tool call constraint is used.
+        /// </summary>
+        /// <param name="toolChoiceJson">
+        /// The OpenAI Chat Completions tool choice as JSON: a
+        /// string (<c>"auto"</c>, <c>"none"</c> or <c>"required"</c>), a forced function
+        /// (<c>{"type": "function", "function": {"name": "..."}}</c>), or allowed tools
+        /// (<c>{"type": "allowed_tools", "allowed_tools": {"mode": "auto" or
+        /// "required", "tools": [{"type": "function", "function": {"name": "..."}},
+        /// ...]}}</c>). For example, pass <c>"\"none\""</c> for <c>"none"</c>. If <see langword="null"/>, clears any
+        /// previously set tool choice.
+        /// </param>
+        public void SetToolChoice(string? toolChoiceJson) =>
+        LockedExecute(handle => ConversationH.litert_lm_conversation_optional_args_set_tool_choice(handle, toolChoiceJson));
     }
 
     /// <summary>JSON response returned by <see cref="Conversation.SendMessage"/>.</summary>

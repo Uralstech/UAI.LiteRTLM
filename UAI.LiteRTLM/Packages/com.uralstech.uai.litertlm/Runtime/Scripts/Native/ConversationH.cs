@@ -412,6 +412,31 @@ namespace Uralstech.UAI.LiteRTLM.Native
             [MarshalAs(UnmanagedType.LPUTF8Str)] string? constraintString);
 
         /// <summary>
+        /// Sets the tool choice for one message. It is only used when constrained
+        /// decoding is enabled and the conversation has tools. Without it, the model's
+        /// default tool call constraint is used.
+        /// </summary>
+        /// <param name="optionalArgs">The optional args to modify.</param>
+        /// <param name="toolChoiceJson">
+        /// The OpenAI Chat Completions tool choice as JSON: a
+        /// string (<c>"auto"</c>, <c>"none"</c> or <c>"required"</c>), a forced function
+        /// (<c>{"type": "function", "function": {"name": "..."}}</c>), or allowed tools
+        /// (<c>{"type": "allowed_tools", "allowed_tools": {"mode": "auto" or
+        /// "required", "tools": [{"type": "function", "function": {"name": "..."}},
+        /// ...]}}</c>). For example, pass <c>"\"none\""</c> for <c>"none"</c>. If <see langword="null"/>, clears any
+        /// previously set tool choice.
+        /// </param>
+        /// <returns>
+        /// <see cref="StatusCode.Ok"/> on success, or <see cref="StatusCode.InvalidArgument"/>
+        /// if <paramref name="optionalArgs"/> is invalid, or <paramref name="toolChoiceJson"/> is not valid JSON or not one
+        /// of the tool choices above. The previous tool choice is kept on failure.
+        /// </returns>
+        [DllImport(Core.Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern StatusCode litert_lm_conversation_optional_args_set_tool_choice(
+            ConversationOptionalArgsHandle optionalArgs,
+            [MarshalAs(UnmanagedType.LPUTF8Str)] string? toolChoiceJson);
+            
+        /// <summary>
         /// Creates a LiteRT LM Conversation.
         /// </summary>
         /// <param name="engine">The engine to create the conversation from.</param>

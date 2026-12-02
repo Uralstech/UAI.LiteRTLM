@@ -52,9 +52,15 @@ all native functions can fail, so every operation *can* throw a `LiteRTLMExcepti
 
 | UAI.LiteRTLM     | LiteRT-LM                      | Included Platforms                                                                | Included Accelerators                                                 |
 | ---------------- | ------------------------------ | --------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| 3.0.0-preview.2  | v0.20.0 (`95df4c2`)            | Android (arm64)<br/>macOS (arm64)<br/>iOS (arm64, sim_arm64)<br/>Windows (x64)    | CPU<br/>OpenCL + OpenGL fallback (Android)<br/>Metal (iOS)<br/>WebGPU (Windows, macOS)  |
 | 3.0.0-preview.1  | v0.19.1 (`7a03724`)            | Android (arm64)<br/>macOS (arm64)<br/>iOS (arm64, sim_arm64)<br/>Windows (x64)    | CPU<br/>OpenCL (Android)<br/>Metal (macOS, iOS)<br/>WebGPU (Windows)  |
 
 #### LiteRT-LM Notes
+
+# [v0.20.0](#tab/litert-lm-notes-v0200)
+
+- The Metal accelerator for macOS is [broken](https://github.com/google-ai-edge/LiteRT-LM/issues/4886), so the default WebGPU accelerator is used.
+- The C API contains [non-compliant C++ code](https://github.com/google-ai-edge/LiteRT-LM/issues/4891) which fails to build on Windows, so a [patch](https://github.com/Uralstech/UAI.LiteRTLM/blob/master/Native/Patches/v0.20.0.patch) has been applied.
 
 # [v0.19.1](#tab/litert-lm-notes-v0191)
 
