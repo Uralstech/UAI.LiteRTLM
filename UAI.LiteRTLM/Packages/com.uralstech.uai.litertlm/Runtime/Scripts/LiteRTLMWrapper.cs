@@ -62,6 +62,16 @@ namespace Uralstech.UAI.LiteRTLM
                 LiteRTLMException.Check(action(handle));
             }
         }
+
+        protected internal delegate StatusCode LockedExecuteSpanDelegate(ReadOnlySpan<byte> param, T handle);
+        protected internal void LockedExecute(ReadOnlySpan<byte> param, LockedExecuteSpanDelegate action)
+        {
+            lock (_lock)
+            {
+                ThrowIfInvalid(out T handle);
+                LiteRTLMException.Check(action(param, handle));
+            }
+        }
         
         protected internal TReturn LockedExecute<TReturn>(Func<T, (StatusCode, TReturn)> action)
         {

@@ -299,7 +299,7 @@ namespace Uralstech.UAI.LiteRTLM
             {
                 LockedExecute(handle => ConversationH.litert_lm_conversation_send_message_stream(
                     handle, messageJson, extraContext, optionalArgs?.DangerousGetHandle() ?? ConversationOptionalArgsHandle.Null,
-                    StreamCallbackHandler.GetGlobalStreamCallbackListenerPtr(), key));
+                    StreamCallbackHandler.GetGlobalCallbackListenerPtr(), key));
                 GC.KeepAlive(optionalArgs);
             }
             catch

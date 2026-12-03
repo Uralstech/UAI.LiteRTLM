@@ -667,7 +667,7 @@ namespace Uralstech.UAI.LiteRTLM
             try
             {
                 LockedExecute(handle => EngineH.litert_lm_session_run_decode_async(
-                    handle, StreamCallbackHandler.GetGlobalStreamCallbackListenerPtr(), key));
+                    handle, StreamCallbackHandler.GetGlobalCallbackListenerPtr(), key));
             }
             catch
             {
@@ -696,7 +696,7 @@ namespace Uralstech.UAI.LiteRTLM
                 try
                 {
                     LockedExecute(handle => EngineH.litert_lm_session_generate_content_stream(
-                        handle, ptrs, (UIntPtr)ptrs.Length, StreamCallbackHandler.GetGlobalStreamCallbackListenerPtr(), key));
+                        handle, ptrs, (UIntPtr)ptrs.Length, StreamCallbackHandler.GetGlobalCallbackListenerPtr(), key));
                 }
                 catch
                 {
