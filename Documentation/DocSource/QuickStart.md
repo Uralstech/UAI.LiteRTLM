@@ -42,8 +42,9 @@ The high-level API is a collection of classes that wrap all native structures an
 native API and implement `IDisposable`. References, callbacks, and threading are handled automatically, and some wrappers also
 provide additional abstractions to make them easier to use.
 
-Only one feature implemented by the native API is **not** exposed by the managed API: You cannot pass custom additional
-data to streamed operations because the wrappers use their own data to track managed `StreamCallback`s.
+Only two features wrapped by the native API are **not** exposed by the managed API:
+You cannot pass custom additional data to ModelSync remote fetchers and to streamed LLM operations
+because the wrappers use their own data to track managed callbacks.
 
 The high-level API wraps all failures into `LiteRTLMException`s, including messages from the native plugin. Theoretically,
 all native functions can fail, so every operation *can* throw a `LiteRTLMException`.
