@@ -565,4 +565,58 @@ namespace Uralstech.UAI.LiteRTLM.Native
     }
     
     #endregion
+    
+    #region ModelSyncH
+    
+    public sealed class ModelSyncRangeWriterHandle : LiteRTHandle
+    {
+        public static ModelSyncRangeWriterHandle Null => new(handle: IntPtr.Zero);
+        
+        public ModelSyncRangeWriterHandle(IntPtr handle) : base(handle, ownsHandle: false) { }
+        protected override bool ReleaseLiteRTHandle() => false;
+    }
+    
+    public sealed class ModelSyncOptionsHandle : LiteRTHandle
+    {
+        public static ModelSyncOptionsHandle Null => new(ownsHandle: false);
+        
+        private ModelSyncOptionsHandle(bool ownsHandle) : base(ownsHandle) { }
+        public ModelSyncOptionsHandle() : this(ownsHandle: true) { }
+        
+        protected override bool ReleaseLiteRTHandle()
+        {
+            ModelSyncH.litert_lm_model_sync_options_delete(handle);
+            return true;
+        }
+    }
+    
+    public sealed class ModelSyncPlanHandle : LiteRTHandle
+    {
+        public static ModelSyncPlanHandle Null => new(ownsHandle: false);
+        
+        private ModelSyncPlanHandle(bool ownsHandle) : base(ownsHandle) { }
+        public ModelSyncPlanHandle() : this(ownsHandle: true) { }
+        
+        protected override bool ReleaseLiteRTHandle()
+        {
+            ModelSyncH.litert_lm_model_sync_plan_delete(handle);
+            return true;
+        }
+    }
+    
+    public sealed class ModelSyncResultHandle : LiteRTHandle
+    {
+        public static ModelSyncResultHandle Null => new(ownsHandle: false);
+        
+        private ModelSyncResultHandle(bool ownsHandle) : base(ownsHandle) { }
+        public ModelSyncResultHandle() : this(ownsHandle: true) { }
+        
+        protected override bool ReleaseLiteRTHandle()
+        {
+            ModelSyncH.litert_lm_model_sync_result_delete(handle);
+            return true;
+        }
+    }
+    
+    #endregion
 }
