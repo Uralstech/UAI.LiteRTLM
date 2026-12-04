@@ -12,18 +12,12 @@ the package is currently in preview.
 ### Prebuilt Binaries
 
 While UAI.LiteRTLM aims to support all platforms supported by LiteRT-LM, it currently only includes prebuilt native binaries for a
-subset of them, depending on the package version. The package aims to provide LiteRT-LM binaries without C patches and builds the default
-`c:litert-lm` Bazel target with platform-specific command-line arguments. The build scripts for all platforms are available in
-[`Native/`](https://github.com/Uralstech/UAI.LiteRTLM/blob/master/Native). Please note that the scripts may modify or remove files
-in the LiteRT-LM submodule's working tree. You can build your own binaries for additional platforms and include them in your
-project's `Plugins` directory. UAI.LiteRTLM should use them as-is for that platform.
-
-UAI.LiteRTLM also does not include every LiteRT-LM GPU accelerator. Only one accelerator is included per platform.
-
-Do not include your own binaries for platforms or accelerators that UAI.LiteRTLM already provides binaries for, as this can cause conflicts.
-If you want to use your own binaries instead, customize the package and remove the included ones.
-
-Build script contributions are always welcome!
+subset of them, depending on the package version. The package aims to provide LiteRT-LM binaries without C patches when possible and
+build the default `c:litert-lm` Bazel target with platform-specific command-line arguments. The build scripts for all platforms are
+available in [`Native/`](https://github.com/Uralstech/UAI.LiteRTLM/blob/master/Native). Please note that the scripts may apply patches
+to the LiteRT-LM submodule's working tree during execution. These patches are reverted on a successful build. You can build your own
+binaries for additional platforms and include them in your project's `Plugins` directory, and UAI.LiteRTLM should use them as-is
+for that platform. Build script contributions are always welcome!
 
 ### API
 
@@ -31,8 +25,8 @@ The package API is roughly split into two parts: the [low-level](~/api/Uralstech
 
 #### Low-level API
 
-The low-level API, exposed by various static class, is a simple wrapper around all functions exposed by the LiteRT-LM C API.
-It works directly with SafeHandle derivatives and `MonoPInvokeCallback`s, so using this API requires you to manage native C memory yourself.
+The low-level API, exposed by various static classes, is a simple P/Invoke wrapper around all functions exposed by the LiteRT-LM C API.
+It works directly with SafeHandle derivatives and `MonoPInvokeCallback`s, so using this API requires you to manage native resources yourself.
 
 There's no error handling in the low level API. All native methods return a `StatusCode` indicating success or failure.
 
@@ -46,17 +40,24 @@ Only two features wrapped by the native API are **not** exposed by the managed A
 You cannot pass custom additional data to ModelSync remote fetchers and to streamed LLM operations
 because the wrappers use their own data to track managed callbacks.
 
-The high-level API wraps all failures into `LiteRTLMException`s, including messages from the native plugin. Theoretically,
-all native functions can fail, so every operation *can* throw a `LiteRTLMException`.
+The high-level API wraps all failures into `LiteRTLMException`s, including messages from the native plugin.
+Technically, all native functions can fail, so every operation *can* throw a `LiteRTLMException`.
 
 ### Compatability Table
 
-| UAI.LiteRTLM     | LiteRT-LM                      | Included Platforms                                                                | Included Accelerators                                                 |
-| ---------------- | ------------------------------ | --------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| 3.0.0-preview.2  | v0.20.0 (`95df4c2`)            | Android (arm64)<br/>macOS (arm64)<br/>iOS (arm64, sim_arm64)<br/>Windows (x64)    | CPU<br/>OpenCL + OpenGL fallback (Android)<br/>Metal (iOS)<br/>WebGPU (Windows, macOS)  |
-| 3.0.0-preview.1  | v0.19.1 (`7a03724`)            | Android (arm64)<br/>macOS (arm64)<br/>iOS (arm64, sim_arm64)<br/>Windows (x64)    | CPU<br/>OpenCL (Android)<br/>Metal (macOS, iOS)<br/>WebGPU (Windows)  |
+| UAI.LiteRTLM     | LiteRT-LM                      | Included Platforms                                                                | Included Accelerators                                                     |
+| ---------------- | ------------------------------ | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| 3.0.0-preview.3  | v0.20.1 (`12e5b65`)            | Android (arm64)<br/>macOS (arm64)<br/>iOS (arm64, sim_arm64)<br/>Windows (x64)    | CPU<br/>OpenCL/GL (Android)<br/>Metal (iOS)<br/>WebGPU (Windows, macOS)   |
+| 3.0.0-preview.2  | v0.20.0 (`95df4c2`)            | Android (arm64)<br/>macOS (arm64)<br/>iOS (arm64, sim_arm64)<br/>Windows (x64)    | CPU<br/>OpenCL/GL (Android)<br/>Metal (iOS)<br/>WebGPU (Windows, macOS)   |
+| 3.0.0-preview.1  | v0.19.1 (`7a03724`)            | Android (arm64)<br/>macOS (arm64)<br/>iOS (arm64, sim_arm64)<br/>Windows (x64)    | CPU<br/>OpenCL (Android)<br/>Metal (macOS, iOS)<br/>WebGPU (Windows)      |
 
 #### LiteRT-LM Notes
+
+# [v0.20.1](#tab/litert-lm-notes-v0201)
+
+- The ML Drift commit pinned by this release has [non-compliant C++ code](https://github.com/google-ai-edge/LiteRT-LM/issues/4886), so a [patch](https://github.com/Uralstech/UAI.LiteRTLM/blob/master/Native/Patches/v0.20.1.patch) has been applied.
+- The Metal accelerator for macOS is [broken](https://github.com/google-ai-edge/LiteRT-LM/issues/4886), so the default WebGPU accelerator is used. // VERIFY THIS
+- The C API contains [non-compliant C++ code](https://github.com/google-ai-edge/LiteRT-LM/issues/4891) which fails to build on Windows, so a [patch](https://github.com/Uralstech/UAI.LiteRTLM/blob/master/Native/Patches/v0.20.0.patch) has been applied.
 
 # [v0.20.0](#tab/litert-lm-notes-v0200)
 
@@ -71,11 +72,11 @@ all native functions can fail, so every operation *can* throw a `LiteRTLMExcepti
 ---
 
 > [!IMPORTANT]
-> 3.0.0-preview.1 contains many breaking changes from 2.X.X-preview.x
+> 3.0.0-preview.x contains many breaking changes from 2.X.X-preview.x
 
 ## Android GPU Acceleration
 
-To enable GPU acceleration on Android, add the following to the `<application>` section of your `AndroidManifest.xml` to enable OpenCL:
+To improve GPU acceleration on Android, add the following to the `<application>` section of your `AndroidManifest.xml` to enable OpenCL:
 
 ```xml
 <uses-native-library android:name="libvndksupport.so" android:required="false"/>

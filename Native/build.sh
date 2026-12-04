@@ -164,7 +164,7 @@ package_xcframeworks_ios() {
 
 # ----------------- APPLY VERSION SPECIFIC PATCH(ES) ------------------
 
-LITERTLM_PATCH="../Patches/v0.20.0.patch"
+LITERTLM_PATCH="../Patches/v0.20.1.patch"
 git apply "${LITERTLM_PATCH}"
 
 

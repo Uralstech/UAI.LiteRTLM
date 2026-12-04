@@ -1,0 +1,75 @@
+diff --git a/WORKSPACE b/WORKSPACE
+index 893c9e41..a09db623 100644
+--- a/WORKSPACE
++++ b/WORKSPACE
+@@ -544,6 +544,7 @@ http_archive(
+     patch_cmds = [
+         "sed -i -e 's|\"@//ml_drift_delegate/|\"@litert//ml_drift_delegate/|g' ml_drift/common/task/BUILD ml_drift/common/kernels/BUILD",
+     ],
++    patches = ["@//third_party/ml-drift:ml-drift.patch"],
+     repo_mapping = {
+         "@fp16": "@FP16",
+         "@com_github_google_re2": "@com_googlesource_code_re2",
+diff --git a/c/engine.cc b/c/engine.cc
+index 4e216335..fb6e306c 100644
+--- a/c/engine.cc
++++ b/c/engine.cc
+@@ -708,17 +708,17 @@ LiteRtLmStatusCode litert_lm_engine_settings_create_from_raw_file_descriptor(
+     return litert::lm::c::ReturnError(absl::StatusCode::kInvalidArgument,
+                                       "Invalid file descriptor.");
+   }
+-  LITERT_LM_C_ASSIGN_OR_RETURN(
+-      ModelAssets model_assets,
+-      ModelAssets::Create(
+ #if defined(_WIN32)
+-          std::make_shared<litert::lm::ScopedFile>(litert::lm::ScopedFile(
+-              reinterpret_cast<litert::lm::ScopedFile::PlatformFile>(
+-                  _get_osfhandle(fd))))));
++  auto scoped_file = std::make_shared<litert::lm::ScopedFile>(litert::lm::ScopedFile(
++                        reinterpret_cast<litert::lm::ScopedFile::PlatformFile>(
++                            _get_osfhandle(fd))));
+ #else
+-          std::make_shared<litert::lm::ScopedFile>(
+-              litert::lm::ScopedFile(fd))));
++  auto scoped_file = std::make_shared<litert::lm::ScopedFile>(
++                        litert::lm::ScopedFile(fd));
+ #endif
++  LITERT_LM_C_ASSIGN_OR_RETURN(
++      ModelAssets model_assets,
++      ModelAssets::Create(std::move(scoped_file)));
+   ABSL_VLOG(1) << "LiteRT-LM successfully created EngineSettings directly "
+                   "from raw File Descriptor: "
+                << fd;
+diff --git a/third_party/ml-drift/BUILD b/third_party/ml-drift/BUILD
+new file mode 100644
+index 00000000..69eb9a26
+--- /dev/null
++++ b/third_party/ml-drift/BUILD
+@@ -0,0 +1,2 @@
++# Package boundary so the ml-drift build file and patches below can be
++# referenced by label from WORKSPACE.
+diff --git a/third_party/ml-drift/ml-drift.patch b/third_party/ml-drift/ml-drift.patch
+new file mode 100644
+index 00000000..2e83bf14
+--- /dev/null
++++ b/third_party/ml-drift/ml-drift.patch
+@@ -0,0 +1,19 @@
++diff --git ml_drift/common/gpu_info.h ml_drift/common/gpu_info.h
++index fb9bbe6..5c11691 100644
++--- ml_drift/common/gpu_info.h
+++++ ml_drift/common/gpu_info.h
++@@ -654,10 +654,10 @@ struct OpenGlInfo {
++ 
++ struct VulkanInfo {
++   std::string vendor_name;
++-  uint32_t api_version = -1;
++-  uint32_t api_version_major = -1;
++-  uint32_t api_version_minor = -1;
++-  uint32_t api_version_patch = -1;
+++  uint32_t api_version = static_cast<uint32_t>(-1);
+++  uint32_t api_version_major = static_cast<uint32_t>(-1);
+++  uint32_t api_version_minor = static_cast<uint32_t>(-1);
+++  uint32_t api_version_patch = static_cast<uint32_t>(-1);
++ 
++   uint32_t max_per_stage_descriptor_sampled_images = 0;
++   uint32_t max_per_stage_descriptor_storage_images = 0;
