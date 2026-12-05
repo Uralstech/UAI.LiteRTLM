@@ -71,7 +71,7 @@ Technically, all native functions can fail, so every operation *can* throw a `Li
 
 # [v0.19.1](#tab/litert-lm-notes-v0191)
 
-- GPU sampling is disabled by patch to fix [`New GPU sampler architecture causes all decoding to fail on built C API builds on Windows`](https://github.com/google-ai-edge/LiteRT-LM/issues/4613).
+- GPU sampling disabled for Windows by patch to fix [`New GPU sampler architecture causes all decoding to fail on built C API builds on Windows`](https://github.com/google-ai-edge/LiteRT-LM/issues/4613).
 - `libwebgpu_dawn` packaged for Android and macOS due to [`macOS and Android C API builds have hard dependency on libwebgpu_dawn`](https://github.com/google-ai-edge/LiteRT-LM/issues/4611).
 
 > [Patch file](https://github.com/Uralstech/UAI.LiteRTLM/blob/master/Native/Patches/v0.19.1.patch)
