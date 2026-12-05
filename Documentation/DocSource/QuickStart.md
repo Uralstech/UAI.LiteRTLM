@@ -55,19 +55,26 @@ Technically, all native functions can fail, so every operation *can* throw a `Li
 
 # [v0.20.1](#tab/litert-lm-notes-v0201)
 
-- The ML Drift commit pinned by this release has [non-compliant C++ code](https://github.com/google-ai-edge/LiteRT-LM/issues/4886), so a [patch](https://github.com/Uralstech/UAI.LiteRTLM/blob/master/Native/Patches/v0.20.1.patch) has been applied.
-- The Metal accelerator for macOS is [broken](https://github.com/google-ai-edge/LiteRT-LM/issues/4886), so the default WebGPU accelerator is used. // VERIFY THIS
-- The C API contains [non-compliant C++ code](https://github.com/google-ai-edge/LiteRT-LM/issues/4891) which fails to build on Windows, so a [patch](https://github.com/Uralstech/UAI.LiteRTLM/blob/master/Native/Patches/v0.20.0.patch) has been applied.
+- Patched to fix [`C API build fails for Android on macOS due to ml_drift BUILD path resolution failure`](https://github.com/google-ai-edge/LiteRT-LM/issues/4964).
+- Patched to fix [`C API build fails on Windows due to ml_drift narrowing conversion errors`](https://github.com/google-ai-edge/LiteRT-LM/issues/4942).
+- Patched to fix [`C API build fails on Windows due to #if directives inside LITERT_LM_C_ASSIGN_OR_RETURN in engine.cc`](https://github.com/google-ai-edge/LiteRT-LM/issues/4891).
+- Uses WebGPU instead of Metal on macOS due to [`Gemma 4 E2B fails on Metal GPU backend with out-of-bounds buffer indices (31, 32)`](https://github.com/google-ai-edge/LiteRT-LM/issues/4886).
+
+> [Patch file](https://github.com/Uralstech/UAI.LiteRTLM/blob/master/Native/Patches/v0.20.1.patch)
 
 # [v0.20.0](#tab/litert-lm-notes-v0200)
 
-- The Metal accelerator for macOS is [broken](https://github.com/google-ai-edge/LiteRT-LM/issues/4886), so the default WebGPU accelerator is used.
-- The C API contains [non-compliant C++ code](https://github.com/google-ai-edge/LiteRT-LM/issues/4891) which fails to build on Windows, so a [patch](https://github.com/Uralstech/UAI.LiteRTLM/blob/master/Native/Patches/v0.20.0.patch) has been applied.
+- Patched to fix [`C API build fails on Windows due to #if directives inside LITERT_LM_C_ASSIGN_OR_RETURN in engine.cc`](https://github.com/google-ai-edge/LiteRT-LM/issues/4891).
+- Uses WebGPU instead of Metal on macOS due to [`Gemma 4 E2B fails on Metal GPU backend with out-of-bounds buffer indices (31, 32)`](https://github.com/google-ai-edge/LiteRT-LM/issues/4886).
+
+> [Patch file](https://github.com/Uralstech/UAI.LiteRTLM/blob/master/Native/Patches/v0.20.0.patch)
 
 # [v0.19.1](#tab/litert-lm-notes-v0191)
 
-- LiteRT-LM's build scripts [force](https://github.com/google-ai-edge/LiteRT-LM/issues/4611) `libwebgpu_dawn` to be linked to the macOS and Android libraries, so it is included.
-- GPU-accelerated-sampling is [broken](https://github.com/google-ai-edge/LiteRT-LM/issues/4613) on Windows, so it has been unlinked through a [patch](https://github.com/Uralstech/UAI.LiteRTLM/blob/master/Native/Patches/v0.19.1.patch) to LiteRT-LM's Bazel scripts.
+- GPU sampling is disabled by patch to fix [`New GPU sampler architecture causes all decoding to fail on built C API builds on Windows`](https://github.com/google-ai-edge/LiteRT-LM/issues/4613).
+- `libwebgpu_dawn` packaged for Android and macOS due to [`macOS and Android C API builds have hard dependency on libwebgpu_dawn`](https://github.com/google-ai-edge/LiteRT-LM/issues/4611).
+
+> [Patch file](https://github.com/Uralstech/UAI.LiteRTLM/blob/master/Native/Patches/v0.19.1.patch)
 
 ---
 
