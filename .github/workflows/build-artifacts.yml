@@ -1,0 +1,56 @@
+name: Release
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: true
+
+jobs:
+  build-arm64:
+    runs-on: macos-latest
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v7
+      with:
+        ref: ${{ github.ref }}
+        fetch-depth: 0
+        lfs: true
+        
+    - name: Setup Bazel
+      uses: bazel-contrib/setup-bazel@0.19.2
+        
+    - name: Setup NDK
+      id: setup-ndk
+      uses: nttld/setup-ndk@v1
+      with:
+        ndk-version: r28b
+        add-to-path: false
+
+    - name: Export NDK_HOME
+      env:
+        NDK_PATH: ${{ steps.setup-ndk.outputs.ndk-path }}
+      run: echo "ANDROID_NDK_HOME=$NDK_PATH" >> $GITHUB_ENV
+
+    - name: Build
+      shell: bash
+      run: |
+        shopt -s extglob
+
+        cd Native
+        chmod +x build.sh
+        ./build.sh
+
+        PLUGIN_DIR="../UAI.LiteRTLM/Packages/com.uralstech.uai.litertlm/Runtime/Plugins"
+        TARGET_DIR="../bin/Plugins"
+
+        mkdir -p "${TARGET_DIR}"/{iOS,macOS,Android}
+        
+        cp -r "${PLUGIN_DIR}"/iOS/!(*.meta) "${TARGET_DIR}/iOS"
+        cp -r "${PLUGIN_DIR}"/macOS/!(*.meta) "${TARGET_DIR}/macOS"
+        cp -r "${PLUGIN_DIR}"/Android/!(*.meta) "${TARGET_DIR}/Android"
+
+    - uses: actions/upload-artifact@v7
+      with:
+        name: arm64-binaries
+        path: bin/
