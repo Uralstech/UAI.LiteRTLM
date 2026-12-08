@@ -18,6 +18,18 @@ jobs:
         fetch-depth: 0
         lfs: true
         
+    - name: Verify Submodule
+      shell: bash
+      run: |
+        git submodule status --recursive
+        cd Native/LiteRT-LM
+
+        echo "LiteRT-LM commit: $(git rev-parse HEAD)"
+        echo "LiteRT-LM branch: $(git branch --show-current)"
+
+        echo "Example prebuilt library size:"
+        ls -lh prebuilt/android_arm64/libGemmaModelConstraintProvider.so
+
     - name: Setup Bazel
       uses: bazel-contrib/setup-bazel@0.19.2
         
@@ -34,16 +46,17 @@ jobs:
       run: echo "ANDROID_NDK_HOME=$NDK_PATH" >> $GITHUB_ENV
 
     - name: Build
-      shell: bash
       run: |
-        shopt -s extglob
-
         cd Native
         chmod +x build.sh
         ./build.sh
 
-        PLUGIN_DIR="../UAI.LiteRTLM/Packages/com.uralstech.uai.litertlm/Runtime/Plugins"
-        TARGET_DIR="../bin/Plugins"
+    - name: Package
+      shell: bash
+      run: |
+        shopt -s extglob
+        PLUGIN_DIR="UAI.LiteRTLM/Packages/com.uralstech.uai.litertlm/Runtime/Plugins"
+        TARGET_DIR="bin/Plugins"
 
         mkdir -p "${TARGET_DIR}"/{iOS,macOS,Android}
         
