@@ -1,9 +1,9 @@
-name: Release
+name: Build Artifacts
 on:
   workflow_dispatch:
 
 concurrency:
-  group: release
+  group: build-artifacts
   cancel-in-progress: true
 
 jobs:
