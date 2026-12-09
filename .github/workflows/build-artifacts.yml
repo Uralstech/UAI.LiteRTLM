@@ -128,7 +128,7 @@ jobs:
         repository-cache: true
         
     - name: Build
-      shell: pwsh
+      shell: powershell
       run: |
         cd Native
         $env:JAVA_HOME = $env:JAVA_HOME_21_X64
