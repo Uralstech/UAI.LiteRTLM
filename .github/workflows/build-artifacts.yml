@@ -31,6 +31,10 @@ jobs:
 
     - name: Setup Bazel
       uses: bazel-contrib/setup-bazel@0.19.2
+      with:
+        bazelisk-cache: true
+        disk-cache: ${{ runner.os }}-${{ github.workflow }}
+        repository-cache: true
         
     - name: Setup NDK
       id: setup-ndk
@@ -49,8 +53,8 @@ jobs:
       shell: bash
       run: |
         cd Native
-        chmod +x build.sh
-        ./build.sh
+        chmod +x build-apple-android.sh
+        ./build-apple-android.sh
 
     - name: Package
       shell: bash
@@ -75,3 +79,78 @@ jobs:
       with:
         name: AppleAndroid
         path: bin/
+        include-hidden-files: true
+        if-no-files-found: error
+
+  build-windows-x64:
+    runs-on: windows-latest
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v7
+      with:
+        ref: ${{ github.ref }}
+        submodules: recursive
+        fetch-depth: 0
+        lfs: true
+        
+    - name: Verify Submodule
+      shell: bash
+      run: |
+        git submodule status --recursive
+        cd Native/LiteRT-LM
+
+        echo "LiteRT-LM commit: $(git rev-parse HEAD)"
+
+        echo "Example prebuilt library size:"
+        ls -lh prebuilt/android_arm64/libGemmaModelConstraintProvider.so
+
+    - name: Setup Bazel
+      uses: bazel-contrib/setup-bazel@0.19.2
+      with:
+        bazelisk-cache: true
+        disk-cache: ${{ runner.os }}-${{ github.workflow }}
+        repository-cache: true
+        
+    - name: Build
+      shell: pwsh
+      run: |
+        cd Native
+        $env:JAVA_HOME = $env:JAVA_HOME_21_X64
+        $env:BAZEL_SH = "C:\Program Files\Git\bin\bash.exe"
+        .\build-win-x64.bat
+
+    - name: Package
+      shell: pwsh
+      run: |
+        $PLUGIN_DIR="UAI.LiteRTLM\Packages\com.uralstech.uai.litertlm\Runtime\Plugins"
+        $TARGET_DIR="bin\Plugins"
+        
+        function Copy-Binaries {
+          param (
+            $Name
+          )
+
+          $pluginDir = Resolve-Path $PLUGIN_DIR
+          $source = Join-Path $pluginDir $Name
+
+          Get-ChildItem -Path $source -Recurse -File -Exclude "*.meta" |
+            ForEach-Object {
+              $target = $_.FullName.Replace($pluginDir, $TARGET_DIR)
+              $targetDir = Split-Path $target -Parent
+
+              New-Item -ItemType Directory -Path $targetDir -Force | Out-Null
+              Copy-Item -Path $_.FullName -Destination $target -Force
+            }
+        }
+
+        New-Item -ItemType Directory -Path $TARGET_DIR -Force | Out-Null
+
+        Copy-Binaries -Name Windows
+        Copy-Item -Path "$PLUGIN_DIR\.build_sources.windows_x64.txt" -Destination $TARGET_DIR -Force
+
+    - uses: actions/upload-artifact@v7
+      with:
+        name: WindowsX64
+        path: bin/
+        include-hidden-files: true
+        if-no-files-found: error
