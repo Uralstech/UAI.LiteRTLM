@@ -1,6 +1,17 @@
 name: Build Artifacts
 on:
   workflow_dispatch:
+    inputs:
+      platform:
+        description: 'Platform(s) to build'
+        required: true
+        type: choice
+        options:
+          - all
+          - apple-android
+          - windows-x64
+          - linux-x64
+        default: all
 
 concurrency:
   group: build-artifacts
@@ -8,6 +19,7 @@ concurrency:
 
 jobs:
   build-apple-android:
+    if: ${{ inputs.platform == 'all' || inputs.platform == 'apple-android' }}
     runs-on: macos-latest
     steps:
     - name: Checkout
@@ -59,8 +71,6 @@ jobs:
     - name: Package
       shell: bash
       run: |
-        shopt -s extglob
-        
         PLUGIN_DIR="UAI.LiteRTLM/Packages/com.uralstech.uai.litertlm/Runtime/Plugins"
         TARGET_DIR="bin/Plugins"
         
@@ -83,6 +93,7 @@ jobs:
         if-no-files-found: error
 
   build-windows-x64:
+    if: ${{ inputs.platform == 'all' || inputs.platform == 'windows-x64' }}
     runs-on: windows-latest
     steps:
     - name: Checkout
@@ -151,6 +162,65 @@ jobs:
     - uses: actions/upload-artifact@v7
       with:
         name: WindowsX64
+        path: bin/
+        include-hidden-files: true
+        if-no-files-found: error
+
+  build-linux-x64:
+    if: ${{ inputs.platform == 'all' || inputs.platform == 'linux-x64' }}
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v7
+      with:
+        ref: ${{ github.ref }}
+        submodules: recursive
+        fetch-depth: 0
+        lfs: true
+        
+    - name: Verify Submodule
+      shell: bash
+      run: |
+        git submodule status --recursive
+        cd Native/LiteRT-LM
+
+        echo "LiteRT-LM commit: $(git rev-parse HEAD)"
+
+        echo "Example prebuilt library size:"
+        ls -lh prebuilt/android_arm64/libGemmaModelConstraintProvider.so
+
+    - name: Setup Bazel
+      uses: bazel-contrib/setup-bazel@0.19.2
+      with:
+        bazelisk-cache: true
+        disk-cache: ${{ runner.os }}-${{ github.workflow }}
+        repository-cache: true
+        
+    - name: Build
+      shell: bash
+      run: |
+        cd Native
+        chmod +x build-linux-x64.sh
+        ./build-linux-x64.sh
+
+    - name: Package
+      shell: bash
+      run: |
+        PLUGIN_DIR="UAI.LiteRTLM/Packages/com.uralstech.uai.litertlm/Runtime/Plugins"
+        TARGET_DIR="bin/Plugins"
+        
+        copy_binaries() {
+          local dir="$1"
+          rsync -av --exclude='*.meta' "${PLUGIN_DIR}/${dir}" "${TARGET_DIR}"
+        }
+
+        mkdir -p "${TARGET_DIR}"
+        copy_binaries Linux
+        cp "${PLUGIN_DIR}/.build_sources.linux_x64.txt" "${TARGET_DIR}"
+
+    - uses: actions/upload-artifact@v7
+      with:
+        name: LinuxX64
         path: bin/
         include-hidden-files: true
         if-no-files-found: error
