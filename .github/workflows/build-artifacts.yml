@@ -7,7 +7,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build-arm64:
+  build-apple-android:
     runs-on: macos-latest
     steps:
     - name: Checkout
@@ -25,7 +25,6 @@ jobs:
         cd Native/LiteRT-LM
 
         echo "LiteRT-LM commit: $(git rev-parse HEAD)"
-        echo "LiteRT-LM branch: $(git branch --show-current)"
 
         echo "Example prebuilt library size:"
         ls -lh prebuilt/android_arm64/libGemmaModelConstraintProvider.so
@@ -41,11 +40,13 @@ jobs:
         add-to-path: false
 
     - name: Export NDK_HOME
+      shell: bash
       env:
         NDK_PATH: ${{ steps.setup-ndk.outputs.ndk-path }}
       run: echo "ANDROID_NDK_HOME=$NDK_PATH" >> $GITHUB_ENV
 
     - name: Build
+      shell: bash
       run: |
         cd Native
         chmod +x build.sh
@@ -55,16 +56,22 @@ jobs:
       shell: bash
       run: |
         shopt -s extglob
+        
         PLUGIN_DIR="UAI.LiteRTLM/Packages/com.uralstech.uai.litertlm/Runtime/Plugins"
         TARGET_DIR="bin/Plugins"
-
-        mkdir -p "${TARGET_DIR}"/{iOS,macOS,Android}
         
-        cp -r "${PLUGIN_DIR}"/iOS/!(*.meta) "${TARGET_DIR}/iOS"
-        cp -r "${PLUGIN_DIR}"/macOS/!(*.meta) "${TARGET_DIR}/macOS"
-        cp -r "${PLUGIN_DIR}"/Android/!(*.meta) "${TARGET_DIR}/Android"
+        copy_binaries() {
+          local dir="$1"
+          rsync -av --exclude='*.meta' --exclude='.DS_Store' "${PLUGIN_DIR}/${dir}" "${TARGET_DIR}"
+        }
+
+        mkdir -p "${TARGET_DIR}"
+        copy_binaries iOS
+        copy_binaries macOS
+        copy_binaries Android
+        cp "${PLUGIN_DIR}/.build_sources.arm64.txt" "${TARGET_DIR}"
 
     - uses: actions/upload-artifact@v7
       with:
-        name: arm64-binaries
+        name: AppleAndroid
         path: bin/
