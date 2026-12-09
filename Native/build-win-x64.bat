@@ -17,7 +17,7 @@ goto :main
 :build
 set "CONFIG=%~1"
 
-bazelisk                        ^
+call bazelisk                   ^
     --output_base="%BAZEL_OUT%" ^
     build --config=%CONFIG%     ^
     -c opt                      ^
@@ -63,7 +63,7 @@ set "WIN_LIBS_DST=%PLUGIN_DIR%\Windows\x86_64"
 
 if not exist "%WIN_LIBS_DST%" mkdir "%WIN_LIBS_DST%"
 
-bazelisk                                    ^
+call bazelisk                               ^
     --output_base="%BAZEL_OUT%"             ^
     build //python/litert_lm:copy_dxcompiler_dll
 
@@ -71,7 +71,7 @@ if errorlevel 1 exit /b 1
 
 call :force_copy_file "%WIN_LIBS_SRC%\dxcompiler.dll" "%WIN_LIBS_DST%\dxcompiler.dll"
 
-bazelisk                                    ^
+call bazelisk                               ^
     --output_base="%BAZEL_OUT%"             ^
     build //python/litert_lm:copy_dxil_dll
 
