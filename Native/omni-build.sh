@@ -12,9 +12,7 @@ PREBUILTS_DIR="./prebuilt"
 CLEANUP_FILES=""
 trap 'for file in ${CLEANUP_FILES}; do rm -rf "${file}"; done' EXIT
 
-PREBUILT_LIBS_COMMON="libLiteRt libGemmaModelConstraintProvider"
-PREBUILT_LIBS_ANDROID="libLiteRtOpenClAccelerator"
-PREBUILT_LIBS_APPLE="libLiteRtMetalAccelerator"
+PREBUILT_LIBS_COMMON="libGemmaModelConstraintProvider"
 
 build() {
     local config="$1"
@@ -35,7 +33,7 @@ force_copy_file() {
     cp "${src_file}" "${dst_file}"
 }
 
-copy_libs() {
+copy_common_libs() {
     local platform="$1"
     local arch="$2"
     local extension="$3"
@@ -154,7 +152,7 @@ package_xcframeworks_ios() {
     local build_dir="$1"
     local archs="$2"
 
-    local all_prebuilts="${PREBUILT_LIBS_COMMON} ${PREBUILT_LIBS_APPLE}"
+    local all_prebuilts="${PREBUILT_LIBS_COMMON}"
 
     for lib_name in ${all_prebuilts}; do
 
@@ -166,8 +164,10 @@ package_xcframeworks_ios() {
 
 # ----------------- APPLY VERSION SPECIFIC PATCH(ES) ------------------
 
-LITERTLM_PATCH="../Patches/v0.19.1.patch"
-git apply "${LITERTLM_PATCH}"
+# LITERTLM_PATCH="../Patches/v0.20.1-rev.1.patch"
+if [[ -n "${LITERTLM_PATCH:-}" ]]; then
+    git apply "${LITERTLM_PATCH}"
+fi
 
 
 # Set ANDROID_NDK_HOME before running this
@@ -176,19 +176,14 @@ git apply "${LITERTLM_PATCH}"
 build android_arm64 --linkopt=-Wl,-z,max-page-size=16384    \
                     --linkopt=-Wl,-z,common-page-size=16384 || exit 1
 
-copy_libs android arm64 so Android "${PREBUILT_LIBS_ANDROID} libwebgpu_dawn" # Dawn added only for v0.19.x
-
+copy_common_libs android arm64 so Android
 
 # ------------------------------  macOS  ------------------------------
 
-# Note: Unity needs to load the Metal accelerators on startup for
-# liblitert-lm.dylib to register it.
+build macos_arm64 --linkopt=-Wl,-rpath,@loader_path         \
+                  --//runtime/executor:gpu_accelerator=metal || exit 1
 
-build macos_arm64 --linkopt=-Wl,-rpath,@loader_path \
-    --define=litert_runtime_link_mode=dynamic || exit 1
-
-copy_libs macos arm64 dylib macOS "${PREBUILT_LIBS_APPLE} libwebgpu_dawn" # Dawn added only for v0.19.x
-
+copy_common_libs macos arm64 dylib macOS
 
 # ------------------------------   iOS   ------------------------------
 
@@ -204,5 +199,8 @@ copy_ios_output sim_arm64 "${ios_out}"
 package_xcframeworks_ios "${ios_out}" "arm64 sim_arm64" || exit 1
 
 echo "LITERT_LM_REV = \"${HEAD_COMMIT}\"" > "${PLUGIN_DIR}/.build_sources.arm64.txt"
+echo "LITERTLM_PATCH = \"${LITERTLM_PATCH}\"" >> "${PLUGIN_DIR}/.build_sources.arm64.txt"
 
-git apply -R "${LITERTLM_PATCH}"
+if [[ -n "${LITERTLM_PATCH:-}" ]]; then
+    git apply -R "${LITERTLM_PATCH}"
+fi

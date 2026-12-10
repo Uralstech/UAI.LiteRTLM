@@ -57,21 +57,35 @@ namespace Uralstech.UAI.LiteRTLM.Omni.Native
         public static extern StatusCode litert_lm_experimental_engine_update_gpu_enable_metal_residency_set(
             EngineHandle engine, [MarshalAs(UnmanagedType.I1)] bool enableMetalResidencySet);
 
-        /// <summary>
-        /// Checks whether the LiteRT-LM runtime binary was built with the debugger
-        /// tracing backend enabled (<c>LITERT_LM_DEBUGGER_ENABLED=1</c>).
-        /// </summary>
-        /// <param name="outEnabled">
-        /// On success, receives <see langword="true"/> if the debugger is enabled at
-        /// compile-time, <see langword="false"/> otherwise; not written on failure.
-        /// </param>
-        /// <returns>
-        /// <see cref="StatusCode.Ok"/> on success, or another <see cref="StatusCode"/> on failure.
-        /// </returns>
+        /// <summary>Sets whether to enable the AI Edge Debugger. Defaults to <see langword="false"/>.</summary>
+        /// <remarks>
+        /// <para>
+        /// When enabled, the engine captures per-token traces (JSONL) and, on CPU/GPU
+        /// backends, intermediate activations (Safetensors) under
+        /// <c>&lt;cache_dir&gt;/litert_lm_debugger/&lt;session_id&gt;/</c>.
+        /// A cache directory must be set with <see cref="EngineH.litert_lm_engine_settings_set_cache_dir"/>
+        /// (not ":memory" or ":nocache") and must be a writable directory; otherwise engine creation
+        /// fails. When weights are streamed, the setting is ignored with a warning and nothing is captured.
+        /// Use <see cref="litert_lm_experimental_session_get_debug_info"/> to find the captures.
+        /// </para>
+        /// <para>
+        /// Captures can grow large over long sessions.
+        /// </para>
+        /// <para>
+        /// WARNING: The captures contain user-derived data (decoded generated text and
+        /// activations computed from the prompt), stored unencrypted and never deleted
+        /// by the engine. Enable only for development or diagnostics, not for
+        /// production end-user traffic; the caller must delete the capture directory.
+        /// </para>
+        /// </remarks>
+        /// <param name="settings">The engine settings.</param>
+        /// <param name="enableDebugger">Whether to enable the AI Edge Debugger.</param>
+        /// <returns><see cref="StatusCode.Ok"/> on success, or <see cref="StatusCode.InvalidArgument"/>
+        /// if <paramref name="settings"/> is invalid.</returns>
         [DllImport(Core.Lib, CallingConvention = CallingConvention.Cdecl)]
-        public static extern StatusCode litert_lm_experimental_is_debugger_enabled(
-            [MarshalAs(UnmanagedType.I1)] out bool outEnabled);
-
+        public static extern StatusCode litert_lm_experimental_engine_settings_set_enable_debugger(
+            EngineSettingsHandle settings, [MarshalAs(UnmanagedType.I1)] bool enableDebugger);
+        
         /// <summary>
         /// Gets debug info for the session. The caller is responsible for releasing the
         /// returned handle using <see cref="SessionDebugInfoHandle.Dispose"/>.

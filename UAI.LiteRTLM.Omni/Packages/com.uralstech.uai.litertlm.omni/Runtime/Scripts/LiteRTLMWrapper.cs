@@ -15,6 +15,7 @@
 using System;
 using System.Collections.Generic;
 using Uralstech.UAI.LiteRTLM.Omni.Native;
+using Uralstech.UAI.LiteRTLM.Omni.Unsafe;
 
 #nullable enable
 namespace Uralstech.UAI.LiteRTLM.Omni
@@ -61,6 +62,16 @@ namespace Uralstech.UAI.LiteRTLM.Omni
                 LiteRTLMException.Check(action(handle));
             }
         }
+
+        protected internal delegate StatusCode LockedExecuteSpanDelegate(ReadOnlySpan<byte> param, T handle);
+        protected internal void LockedExecute(ReadOnlySpan<byte> param, LockedExecuteSpanDelegate action)
+        {
+            lock (_lock)
+            {
+                ThrowIfInvalid(out T handle);
+                LiteRTLMException.Check(action(param, handle));
+            }
+        }
         
         protected internal TReturn LockedExecute<TReturn>(Func<T, (StatusCode, TReturn)> action)
         {
@@ -86,6 +97,37 @@ namespace Uralstech.UAI.LiteRTLM.Omni
             }
         }
 
+        protected static TResult ExecuteWithStringArray<TResult>(IReadOnlyList<string> strings, Func<IntPtr[], TResult> func)
+        {
+            if (strings is null)
+                throw new ArgumentNullException(nameof(strings), "Input array is null.");
+            
+            int count = strings.Count;
+            PackageUnsafeUtils.TempMem[] allocatedMemory = new PackageUnsafeUtils.TempMem[count];
+            IntPtr[] ptrs = new IntPtr[count];
+            
+            try
+            {
+                for (int i = 0; i < count; i++)
+                {
+                    string str = strings[i];
+                    if (string.IsNullOrEmpty(str))
+                        throw new ArgumentNullException(nameof(strings), $"String at index {i} is null or empty.");
+                    
+                    PackageUnsafeUtils.TempMem allocated = UnsafeUtils.AllocateNullTerminatedStringUTF8(str);
+                    allocatedMemory[i] = allocated;
+                    ptrs[i] = allocated.Ptr;
+                }
+                
+                return func(ptrs);
+            }
+            finally
+            {
+                foreach (PackageUnsafeUtils.TempMem? memory in allocatedMemory)
+                    memory?.Dispose();
+            }
+        }
+        
         protected static void ExecuteWithHandles<TWrapper, THandle>(IReadOnlyList<TWrapper> wrappers, Action<IntPtr[]> func)
             where TWrapper : LiteRTLMWrapper<THandle> where THandle : LiteRTHandle
         {

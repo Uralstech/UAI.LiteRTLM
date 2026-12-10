@@ -69,6 +69,11 @@ namespace Uralstech.UAI.LiteRTLM.Omni
         /// <param name="mode">The speculative decoding mode.</param>
         public void SetMode(SpeculativeDecodingMode mode) =>
             LockedExecute(handle => EngineH.litert_lm_speculative_decoding_config_set_mode(handle, mode));
+        
+        /// <summary>Sets the lenience factor <c>c</c> in <c>[0, 1]</c> of the speculative decoding acceptance test.</summary>
+        /// <param name="lenience">The lenience factor, in <c>[0, 1]</c>.</param>
+        public void SetLenience(float lenience) =>
+            LockedExecute(handle => EngineH.litert_lm_speculative_decoding_config_set_lenience(handle, lenience));
     }
 
     /// <summary>Configuration options for a LiteRT LM session.</summary>
@@ -306,13 +311,13 @@ namespace Uralstech.UAI.LiteRTLM.Omni
         public void SetNumThreads(int numThreads) =>
             LockedExecute(handle => EngineH.litert_lm_engine_settings_set_num_threads(handle, numThreads));
 
-        /// <summary>Requests low GPU context priority for all configured executors where supported.</summary>
-        /// <param name="lowPriority">Whether to request low GPU context priority.</param>
+        /// <summary>Requests low GPU context priority for the main, vision, and audio executors where supported.</summary>
+        /// <param name="lowPriority">Whether to request low GPU scheduling priority.</param>
         public void SetGpuContextLowPriority(bool lowPriority) =>
             LockedExecute(handle => EngineH.litert_lm_engine_settings_set_gpu_context_low_priority(handle, lowPriority));
 
-        /// <summary>Sets the GPU kernel batch-size hint for all configured executors; zero restores the runtime default.</summary>
-        /// <param name="hintKernelBatchSize">The GPU kernel batch-size hint, or zero for the automatic default.</param>
+        /// <summary>Sets the GPU kernel batch-size hint for the main, vision, and audio executors; zero uses the runtime default.</summary>
+        /// <param name="hintKernelBatchSize">The batch-size hint, or zero for the runtime default.</param>
         public void SetHintKernelBatchSize(int hintKernelBatchSize) =>
             LockedExecute(handle => EngineH.litert_lm_engine_settings_set_hint_kernel_batch_size(handle, hintKernelBatchSize));
 
@@ -351,6 +356,17 @@ namespace Uralstech.UAI.LiteRTLM.Omni
         public void SetLiteRTDispatchLibDir(string libDir) =>
             LockedExecute(handle => EngineH.litert_lm_engine_settings_set_litert_dispatch_lib_dir(handle, libDir));
 
+        /// <summary>
+        /// Restricts the main executor to the given model signatures
+        /// </summary>
+        /// <param name="signatures">The signature keys to select.</param>
+        public void SetSelectedSignatures(string[] signatures) =>
+            ExecuteWithStringArray(signatures, ptrs =>
+            {
+                LockedExecute(handle => EngineH.litert_lm_engine_settings_set_selected_signatures(handle, ptrs, (UIntPtr)ptrs.Length));
+                return StatusCode.Ok;
+            });
+        
         /// <summary>Sets the activation data type.</summary>
         /// <param name="activationDataType">The activation data type.</param>
         public void SetActivationDataType(ActivationDataType activationDataType) =>
@@ -617,40 +633,9 @@ namespace Uralstech.UAI.LiteRTLM.Omni
         /// <param name="targetTexts">The target texts to score.</param>
         /// <param name="storeTokenLengths">Whether to store token lengths in the responses.</param>
         /// <returns>The scoring responses.</returns>
-        public Responses RunTextScoring(IReadOnlyList<string> targetTexts, bool storeTokenLengths = false)
-        {
-            if (targetTexts is null)
-                throw new ArgumentNullException(nameof(targetTexts));
-
-            int count = targetTexts.Count;
-            PackageUnsafeUtils.TempMem[] allocatedMemory = new PackageUnsafeUtils.TempMem[count];
-            IntPtr[] ptrs = new IntPtr[count];
-
-            try
-            {
-                for (int i = 0; i < count; i++)
-                {
-                    string targetText = targetTexts[i];
-                    if (targetText is null)
-                        throw new ArgumentNullException(nameof(targetTexts), $"Text at index {i} was null.");
-                    if (targetText.Length == 0)
-                        throw new ArgumentException($"Text at index {i} was empty", nameof(targetTexts));
-                    
-                    PackageUnsafeUtils.TempMem allocated = UnsafeUtils.AllocateNullTerminatedStringUTF8(targetText);
-                    allocatedMemory[i] = allocated;
-                    ptrs[i] = allocated.Ptr;
-                }
-                
-                ResponsesHandle responsesHandle = LockedExecute(handle => (EngineH.litert_lm_session_run_text_scoring(
-                        handle, ptrs, (UIntPtr)count, storeTokenLengths, out ResponsesHandle outResponses), outResponses));
-                return new Responses(responsesHandle);
-            }
-            finally
-            {
-                foreach (PackageUnsafeUtils.TempMem? memory in allocatedMemory)
-                    memory?.Dispose();
-            }
-        }
+        public Responses RunTextScoring(IReadOnlyList<string> targetTexts, bool storeTokenLengths = false) =>
+            ExecuteWithStringArray(targetTexts, ptrs => new Responses(LockedExecute(handle => (EngineH.litert_lm_session_run_text_scoring(
+                handle, ptrs, (UIntPtr)ptrs.Length, storeTokenLengths, out ResponsesHandle outResponses), outResponses))));
 
         /// <summary>Prefills and decodes content from the given inputs (blocking).</summary>
         /// <param name="inputs">The multimodal input chunks.</param>
@@ -692,7 +677,7 @@ namespace Uralstech.UAI.LiteRTLM.Omni
             try
             {
                 LockedExecute(handle => EngineH.litert_lm_session_run_decode_async(
-                    handle, StreamCallbackHandler.GetGlobalStreamCallbackListenerPtr(), key));
+                    handle, StreamCallbackHandler.GetGlobalCallbackListenerPtr(), key));
             }
             catch
             {
@@ -721,7 +706,7 @@ namespace Uralstech.UAI.LiteRTLM.Omni
                 try
                 {
                     LockedExecute(handle => EngineH.litert_lm_session_generate_content_stream(
-                        handle, ptrs, (UIntPtr)ptrs.Length, StreamCallbackHandler.GetGlobalStreamCallbackListenerPtr(), key));
+                        handle, ptrs, (UIntPtr)ptrs.Length, StreamCallbackHandler.GetGlobalCallbackListenerPtr(), key));
                 }
                 catch
                 {
