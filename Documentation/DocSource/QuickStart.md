@@ -47,7 +47,7 @@ Technically, all native functions can fail, so every operation *can* throw a `Li
 
 | UAI.LiteRTLM     | LiteRT-LM                      | Included Platforms                                                                | Included Accelerators                                                     |
 | ---------------- | ------------------------------ | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| 3.0.0-preview.5  | v0.20.2 (`5a1cfa1`)            | Android (arm64)<br/>macOS (arm64)<br/>iOS (arm64, sim_arm64)<br/>Windows (x64)    | CPU<br/>OpenCL/GL (Android)<br/>Metal (iOS)<br/>WebGPU (Windows, macOS)   |
+| 3.0.0-preview.5  | v0.20.2 (`5a1cfa1`)            | Android (arm64)<br/>macOS (arm64)<br/>iOS (arm64, sim_arm64)<br/>Windows (x64)    | CPU<br/>OpenCL/GL (Android)<br/>Metal (macOS, iOS)<br/>WebGPU (Windows)   |
 | 3.0.0-preview.4  | v0.20.1 (`e88157c`)            | Android (arm64)<br/>macOS (arm64)<br/>iOS (arm64, sim_arm64)<br/>Windows (x64)    | CPU<br/>OpenCL/GL (Android)<br/>Metal (iOS)<br/>WebGPU (Windows, macOS)   |
 | 3.0.0-preview.3  | v0.20.1 (`12e5b65`)            | Android (arm64)<br/>macOS (arm64)<br/>iOS (arm64, sim_arm64)<br/>Windows (x64)    | CPU<br/>OpenCL/GL (Android)<br/>Metal (iOS)<br/>WebGPU (Windows, macOS)   |
 | 3.0.0-preview.2  | v0.20.0 (`95df4c2`)            | Android (arm64)<br/>macOS (arm64)<br/>iOS (arm64, sim_arm64)<br/>Windows (x64)    | CPU<br/>OpenCL/GL (Android)<br/>Metal (iOS)<br/>WebGPU (Windows, macOS)   |
