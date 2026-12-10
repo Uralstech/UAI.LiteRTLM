@@ -45,14 +45,25 @@ Technically, all native functions can fail, so every operation *can* throw a `Li
 
 ### Compatability Table
 
-| UAI.LiteRTLM     | LiteRT-LM                      | Included Platforms                                                                | Included Accelerators                                                             |
-| ---------------- | ------------------------------ | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| 3.0.0-preview.4  | v0.20.1 (`e88157c`)            | Android (arm64)<br/>macOS (arm64)<br/>iOS (arm64, sim_arm64)<br/>Windows (x64)    | CPU<br/>OpenCL/GL (Android)<br/>Metal (iOS)<br/>WebGPU (Windows, macOS, Linux)    |
-| 3.0.0-preview.3  | v0.20.1 (`12e5b65`)            | Android (arm64)<br/>macOS (arm64)<br/>iOS (arm64, sim_arm64)<br/>Windows (x64)    | CPU<br/>OpenCL/GL (Android)<br/>Metal (iOS)<br/>WebGPU (Windows, macOS)           |
-| 3.0.0-preview.2  | v0.20.0 (`95df4c2`)            | Android (arm64)<br/>macOS (arm64)<br/>iOS (arm64, sim_arm64)<br/>Windows (x64)    | CPU<br/>OpenCL/GL (Android)<br/>Metal (iOS)<br/>WebGPU (Windows, macOS)           |
-| 3.0.0-preview.1  | v0.19.1 (`7a03724`)            | Android (arm64)<br/>macOS (arm64)<br/>iOS (arm64, sim_arm64)<br/>Windows (x64)    | CPU<br/>OpenCL (Android)<br/>Metal (macOS, iOS)<br/>WebGPU (Windows)              |
+| UAI.LiteRTLM     | LiteRT-LM                      | Included Platforms                                                                | Included Accelerators                                                     |
+| ---------------- | ------------------------------ | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| 3.0.0-preview.5  | v0.20.2 (`5a1cfa1`)            | Android (arm64)<br/>macOS (arm64)<br/>iOS (arm64, sim_arm64)<br/>Windows (x64)    | CPU<br/>OpenCL/GL (Android)<br/>Metal (iOS)<br/>WebGPU (Windows, macOS)   |
+| 3.0.0-preview.4  | v0.20.1 (`e88157c`)            | Android (arm64)<br/>macOS (arm64)<br/>iOS (arm64, sim_arm64)<br/>Windows (x64)    | CPU<br/>OpenCL/GL (Android)<br/>Metal (iOS)<br/>WebGPU (Windows, macOS)   |
+| 3.0.0-preview.3  | v0.20.1 (`12e5b65`)            | Android (arm64)<br/>macOS (arm64)<br/>iOS (arm64, sim_arm64)<br/>Windows (x64)    | CPU<br/>OpenCL/GL (Android)<br/>Metal (iOS)<br/>WebGPU (Windows, macOS)   |
+| 3.0.0-preview.2  | v0.20.0 (`95df4c2`)            | Android (arm64)<br/>macOS (arm64)<br/>iOS (arm64, sim_arm64)<br/>Windows (x64)    | CPU<br/>OpenCL/GL (Android)<br/>Metal (iOS)<br/>WebGPU (Windows, macOS)   |
+| 3.0.0-preview.1  | v0.19.1 (`7a03724`)            | Android (arm64)<br/>macOS (arm64)<br/>iOS (arm64, sim_arm64)<br/>Windows (x64)    | CPU<br/>OpenCL (Android)<br/>Metal (macOS, iOS)<br/>WebGPU (Windows)      |
 
 #### LiteRT-LM Notes
+
+# [v0.20.2](#tab/litert-lm-notes-v0202)
+
+There are no patches for this release.
+
+<!--
+This package version does not contain Linux binaries. You can build your own or use these untested ones,
+built from [GitHub actions](https://github.com/Uralstech/UAI.LiteRTLM/actions/workflows/build-artifacts.yml):
+- [v0.20.2 (`5a1cfa1`), x64+WebGPU](https://github.com/Uralstech/UAI.LiteRTLM/actions/runs/48412977867/artifacts/16340902323)
+-->
 
 # [v0.20.1](#tab/litert-lm-notes-v0201)
 
@@ -64,9 +75,9 @@ Technically, all native functions can fail, so every operation *can* throw a `Li
 > [Patch file (`e88157c`)](https://github.com/Uralstech/UAI.LiteRTLM/blob/master/Native/Patches/v0.20.1-rev.1.patch)<br/>
 > [Patch file (`12e5b65`)](https://github.com/Uralstech/UAI.LiteRTLM/blob/master/Native/Patches/v0.20.1.patch)
 
-**Prebuilt binaries for Linux are not included in the package.** You must manually add them to your plugins folder from below.
-These are untested and built through [GitHub actions](https://github.com/Uralstech/UAI.LiteRTLM/actions/workflows/build-artifacts.yml).
-- [v0.20.1 (`e88157c`)](https://github.com/Uralstech/UAI.LiteRTLM/actions/runs/48412977867/artifacts/16340902323)
+This package version does not contain Linux binaries. You can build your own or use these untested ones,
+built from [GitHub actions](https://github.com/Uralstech/UAI.LiteRTLM/actions/workflows/build-artifacts.yml):
+- [v0.20.1 (`e88157c`), x64+WebGPU](https://github.com/Uralstech/UAI.LiteRTLM/actions/runs/48412977867/artifacts/16340902323)
 
 # [v0.20.0](#tab/litert-lm-notes-v0200)
 
