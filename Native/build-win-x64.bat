@@ -85,7 +85,7 @@ exit /b 0
 
 :: ----------------- APPLY VERSION SPECIFIC PATCH(ES) ------------------
 
-set "LITERTLM_PATCH=..\Patches\v0.20.1-rev.1.patch"
+:: set "LITERTLM_PATCH=..\Patches\v0.20.1-rev.1.patch"
 git apply "%LITERTLM_PATCH%"
 
 

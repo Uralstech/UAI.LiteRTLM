@@ -58,7 +58,7 @@ copy_common_libs() {
 
 # ----------------- APPLY VERSION SPECIFIC PATCH(ES) ------------------
 
-LITERTLM_PATCH="../Patches/v0.20.1-rev.1.patch"
+# LITERTLM_PATCH="../Patches/v0.20.1-rev.1.patch"
 git apply "${LITERTLM_PATCH}"
 
 

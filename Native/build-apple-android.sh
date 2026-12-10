@@ -164,7 +164,7 @@ package_xcframeworks_ios() {
 
 # ----------------- APPLY VERSION SPECIFIC PATCH(ES) ------------------
 
-LITERTLM_PATCH="../Patches/v0.20.1-rev.1.patch"
+# LITERTLM_PATCH="../Patches/v0.20.1-rev.1.patch"
 git apply "${LITERTLM_PATCH}"
 
 
@@ -178,9 +178,10 @@ copy_common_libs android arm64 so Android
 
 # ------------------------------  macOS  ------------------------------
 
-build macos_arm64 --linkopt=-Wl,-rpath,@loader_path || exit 1
+build macos_arm64 --linkopt=-Wl,-rpath,@loader_path         \
+                  --//runtime/executor:gpu_accelerator=metal || exit 1
 
-copy_common_libs macos arm64 dylib macOS "libwebgpu_dawn" # Using WebGPU for v0.20.0
+copy_common_libs macos arm64 dylib macOS
 
 # ------------------------------   iOS   ------------------------------
 
