@@ -92,10 +92,10 @@ if not "%LITERTLM_PATCH%"=="" git apply "%LITERTLM_PATCH%"
 :: ------------------------------ Windows ------------------------------
 
 :: Note: Set $env:BAZEL_SH, JAVA_HOME before running + you need WSL
-:: Note: Unity needs to load the webgpu_dawn on startup or litert-lm.dll
+:: Note: Unity needs to load the webgpu_dawn on startup or litert-lm-omni.dll
 :: will crash the entire process when trying to load it.
 
-call :build windows
+call :build windows "--cxxopt=/utf-8"
 
 if errorlevel 1 exit /b 1
 
