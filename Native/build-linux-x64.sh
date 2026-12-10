@@ -59,7 +59,7 @@ copy_common_libs() {
 # ----------------- APPLY VERSION SPECIFIC PATCH(ES) ------------------
 
 # LITERTLM_PATCH="../Patches/v0.20.1-rev.1.patch"
-git apply "${LITERTLM_PATCH}"
+[[ -n "${LITERTLM_PATCH:-}" ]] && git apply "${LITERTLM_PATCH}"
 
 
 # ------------------------------  linux  ------------------------------
@@ -71,4 +71,4 @@ copy_common_libs linux x86_64 so Linux "libwebgpu_dawn"
 echo "LITERT_LM_REV = \"${HEAD_COMMIT}\"" > "${PLUGIN_DIR}/.build_sources.linux_x64.txt"
 echo "LITERTLM_PATCH = \"${LITERTLM_PATCH}\"" >> "${PLUGIN_DIR}/.build_sources.linux_x64.txt"
 
-git apply -R "${LITERTLM_PATCH}"
+[[ -n "${LITERTLM_PATCH:-}" ]] && git apply -R "${LITERTLM_PATCH}"

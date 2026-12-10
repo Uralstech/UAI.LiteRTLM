@@ -86,7 +86,7 @@ exit /b 0
 :: ----------------- APPLY VERSION SPECIFIC PATCH(ES) ------------------
 
 :: set "LITERTLM_PATCH=..\Patches\v0.20.1-rev.1.patch"
-git apply "%LITERTLM_PATCH%"
+if not "%LITERTLM_PATCH%"=="" git apply "%LITERTLM_PATCH%"
 
 
 :: ------------------------------ Windows ------------------------------
@@ -105,6 +105,6 @@ call :copy_windows_x64_libs
 echo LITERT_LM_REV = "%HEAD_COMMIT%" > "%PLUGIN_DIR%\.build_sources.windows_x64.txt"
 echo LITERTLM_PATCH = "%LITERTLM_PATCH%" >> "%PLUGIN_DIR%\.build_sources.windows_x64.txt"
 
-git apply -R "%LITERTLM_PATCH%"
+if not "%LITERTLM_PATCH%"=="" git apply -R "%LITERTLM_PATCH%"
 
 exit /b 0
