@@ -43,7 +43,7 @@ This package was designed for Unity 6.0+ and .NET 6+. Built and tested in Unity 
 # [NuGet](#tab/nuget)
 
 See [NuGet](https://www.nuget.org/packages/Uralstech.UAI.LiteRTLM) for install instructions.
-Please read the [Quick Start](https://uralstech.github.io/UAI.LiteRTLM/DocSource/QuickStart.html#nuget-package--net-8)
+Please read the [Quick Start](https://uralstech.github.io/UAI.LiteRTLM/DocSource/QuickStart.html#nuget-package--net-6)
 for APIs specific to the NuGet version of UAI.LiteRTLM.
 
 ---

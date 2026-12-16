@@ -5,9 +5,7 @@ It may not represent best practices for production use.
 
 ## Aim
 
-UAI.LiteRTLM aims to provide a 1:1 interface to the LiteRT-LM cross-platform C API.
-As of LiteRT-LM v0.19.0, the C API is now stable. As UAI.LiteRTLM is working to stabilize its own API,
-the package is currently in preview.
+UAI.LiteRTLM aims to provide a 1:1 low-level P/Invoke interface with the LiteRT-LM C API at its core, and provide an OOP-oriented wrapper for a high-level API.
 
 ### Prebuilt Binaries
 
@@ -43,10 +41,11 @@ because the wrappers use their own data to track managed callbacks.
 The high-level API wraps all failures into `LiteRTLMException`s, including messages from the native plugin.
 Technically, all native functions can fail, so every operation *can* throw a `LiteRTLMException`.
 
-### Compatability Table
+### Compatibility Table
 
 | UAI.LiteRTLM     | LiteRT-LM                      | Included Platforms                                                                | Included Accelerators                                                     |
 | ---------------- | ------------------------------ | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| 3.0.0            | v0.20.2 (`5a1cfa1`)            | Android (arm64)<br/>macOS (arm64)<br/>iOS (arm64, sim_arm64)<br/>Windows (x64)    | CPU<br/>OpenCL/GL (Android)<br/>Metal (macOS, iOS)<br/>WebGPU (Windows)   |
 | 3.0.0-preview.5  | v0.20.2 (`5a1cfa1`)            | Android (arm64)<br/>macOS (arm64)<br/>iOS (arm64, sim_arm64)<br/>Windows (x64)    | CPU<br/>OpenCL/GL (Android)<br/>Metal (macOS, iOS)<br/>WebGPU (Windows)   |
 | 3.0.0-preview.4  | v0.20.1 (`e88157c`)            | Android (arm64)<br/>macOS (arm64)<br/>iOS (arm64, sim_arm64)<br/>Windows (x64)    | CPU<br/>OpenCL/GL (Android)<br/>Metal (iOS)<br/>WebGPU (Windows, macOS)   |
 | 3.0.0-preview.3  | v0.20.1 (`12e5b65`)            | Android (arm64)<br/>macOS (arm64)<br/>iOS (arm64, sim_arm64)<br/>Windows (x64)    | CPU<br/>OpenCL/GL (Android)<br/>Metal (iOS)<br/>WebGPU (Windows, macOS)   |
@@ -93,9 +92,6 @@ built from [GitHub actions](https://github.com/Uralstech/UAI.LiteRTLM/actions/wo
 
 ---
 
-> [!IMPORTANT]
-> 3.0.0-preview.x contains many breaking changes from 2.X.X-preview.x
-
 ## Android GPU Acceleration
 
 To improve GPU acceleration on Android, add the following to the `<application>` section of your `AndroidManifest.xml` to enable OpenCL:
@@ -113,7 +109,9 @@ You only need to call this method once; subsequent calls are no-ops.
 
 ## Example Script
 
-Documentation for this package is still a WIP.
+As previously mentioned, the high-level API is mostly a 1:1 object-oriented wrapper of the LiteRT-LM C API.
+You can view the documentation mainly through the reference manual.
+
 The following example demonstrates a streamed single-turn conversation using the high-level API, including benchmark collection.
 
 ```csharp
@@ -121,6 +119,9 @@ using Uralstech.UAI.LiteRTLM;
 
 private async Awaitable RunConversation()
 {
+    // For .NET 6+ : Remember to always call this before any other LiteRT-LM API!
+    // LiteRTLM.LoadNativeLibraries()
+
     LiteRTLM.SetMinLogLevel(LogSeverity.Info);
     
     string modelPath = Path.Join(Application.persistentDataPath, "model.litertlm");
