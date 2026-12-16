@@ -18,14 +18,17 @@ using System.Text;
 using System.Threading.Tasks;
 using Uralstech.UAI.LiteRTLM;
 
-LiteRTLMNativeLogging.SetMinLogLevel(LogSeverity.Verbose);
-Accelerators.LoadNativeLibraries();
+LiteRTLM.LoadNativeLibraries();
+LiteRTLM.SetMinLogLevel(LogSeverity.Info);
 
 string modelPath = args[0];
 Console.WriteLine("Loading model: " + modelPath);
 
+using SpeculativeDecodingConfig speculativeDecodingConfig = new();
+speculativeDecodingConfig.SetMode(SpeculativeDecodingMode.On);
+
 using EngineSettings engineSettings = new(modelPath, BackendNames.GPU);
-engineSettings.SetEnableSpeculativeDecoding(true);
+engineSettings.SetSpeculativeDecodingConfig(speculativeDecodingConfig);
 engineSettings.SetCacheDir(":nocache");
 engineSettings.EnableBenchmark();
 
@@ -65,11 +68,9 @@ void OnChunk(StreamChunk chunk)
         completionSource.TrySetResult(true);
 }
 
-int result = conversation.SendMessageStream(OnChunk, message);
-Console.WriteLine("Message sent: " + (result == 0));
-
-if (result == 0)
-    await completionSource.Task;
+conversation.SendMessageStream(OnChunk, message);
+Console.WriteLine("Message sent.");
+await completionSource.Task;
 
 Console.WriteLine("result: " + sb);
 

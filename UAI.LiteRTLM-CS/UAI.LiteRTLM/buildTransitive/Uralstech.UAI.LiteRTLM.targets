@@ -2,8 +2,8 @@
 
     <PropertyGroup Condition="'$(TargetPlatformIdentifier)' == 'ios'">
         <CollectBundleResourcesDependsOn>
-          $(CollectBundleResourcesDependsOn);
-          _EmbedLiteRTLMDependencies;
+            $(CollectBundleResourcesDependsOn);
+            _EmbedLiteRTLMDependencies;
         </CollectBundleResourcesDependsOn>
     </PropertyGroup>
 
@@ -11,7 +11,7 @@
             Condition="'$(TargetPlatformIdentifier)' == 'ios'">
         
         <ItemGroup>
-          <_EmbedXCFrameworks Include="$([System.IO.Directory]::GetDirectories('$(MSBuildThisFileDirectory)../frameworks/ios/embedded'))"/>
+            <_EmbedXCFrameworks Include="$([System.IO.Directory]::GetDirectories('$(MSBuildThisFileDirectory)../f/e'))"/>
         </ItemGroup>
     </Target>
 
@@ -37,16 +37,17 @@
                 <Optimize>false</Optimize>
             </BundleResource>
 
-            <CodesignBundle Include="$(_AppBundleName).app/Frameworks/$(_FrameworkName)" />
+            <SkipCodesignItems Include="Frameworks/$(_FrameworkName)/%(_EmbedXCFrameworks.FileName)" />
         </ItemGroup>
     </Target>
-
+    
+    <!--
     <Target Name="_LinkLiteRTLMDependencies"
             Condition="('$(RuntimeIdentifier)' == 'ios-arm64' Or '$(RuntimeIdentifier)' == 'iossimulator-arm64') And '$(_CanOutputAppBundle)' == 'true'"
             BeforeTargets="_SanitizeNativeReferences;_ExpandNativeReferences">
 
         <ItemGroup>
-            <NativeReference Include="$([System.IO.Directory]::GetDirectories('$(MSBuildThisFileDirectory)../frameworks/ios/linked'))">
+            <NativeReference Include="$([System.IO.Directory]::GetDirectories('$(MSBuildThisFileDirectory)../f/l'))">
                 <Kind>Framework</Kind>
                 <Frameworks>AudioToolbox AVFoundation CoreFoundation Foundation Security UIKit Metal</Frameworks>
                 <ForceLoad>False</ForceLoad>
@@ -55,4 +56,5 @@
             </NativeReference>
         </ItemGroup>
     </Target>
+    -->
 </Project>

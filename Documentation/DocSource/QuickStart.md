@@ -107,7 +107,9 @@ To improve GPU acceleration on Android, add the following to the `<application>`
 
 ## NuGet Package / .NET 6+
 
-Development of the NuGet package has been paused for 3.0.0-preview.1 to focus on stabilizing the Unity C# APIs first.
+Because the main package includes some Unity-specific workarounds, using the NuGet package requires a small amount of additional setup.
+**Before using any other UAI.LiteRTLM API**, call `LiteRTLM.LoadNativeLibraries()` to pre-load the native libraries.
+You only need to call this method once; subsequent calls are no-ops.
 
 ## Example Script
 

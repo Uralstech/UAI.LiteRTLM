@@ -5,10 +5,10 @@ namespace MauiPlayground;
 
 public partial class MainPage : ContentPage
 {
-	public MainPage()
-	{
-		InitializeComponent();
-	}
+    public MainPage()
+    {
+        InitializeComponent();
+    }
 
     protected override async void OnAppearing()
     {
@@ -17,21 +17,35 @@ public partial class MainPage : ContentPage
         Console.WriteLine("Inference completed.");
     }
 
+    public static async Task<string> GetNativeFilePathAsync(string relativeAssetPath)
+    {
+        string targetPath = Path.Combine(FileSystem.Current.AppDataDirectory, relativeAssetPath);
+        if (File.Exists(targetPath))
+            return targetPath;
+
+        string? targetDir = Path.GetDirectoryName(targetPath);
+        if (!string.IsNullOrEmpty(targetDir))
+            Directory.CreateDirectory(targetDir);
+
+        await using Stream sourceStream = await FileSystem.Current.OpenAppPackageFileAsync(relativeAssetPath);
+        await using FileStream destinationStream = File.Create(targetPath);
+        await sourceStream.CopyToAsync(destinationStream);
+        return targetPath;
+    }
+
     private async Task RunInferenceAsync()
     {
-        Accelerators.LoadNativeLibraries();
-        LiteRTLMNativeLogging.SetMinLogLevel(LogSeverity.Verbose);
-        
-        #if ANDROID
-        string modelPath = Path.Join(Android.App.Application.Context.GetExternalFilesDir(null)!.AbsolutePath, "model.litertlm");
-        #else
-        string modelPath = Path.Join(FileSystem.AppDataDirectory, "model.litertlm");
-        #endif
+        LiteRTLM.LoadNativeLibraries();
+        LiteRTLM.SetMinLogLevel(LogSeverity.Info);
 
+        string modelPath = await GetNativeFilePathAsync("model.litertlm");
         Console.WriteLine("Loading model: " + modelPath);
         
+        using SpeculativeDecodingConfig speculativeDecodingConfig = new();
+        speculativeDecodingConfig.SetMode(SpeculativeDecodingMode.On);
+        
         using EngineSettings engineSettings = new(modelPath, BackendNames.GPU);
-        //engineSettings.SetEnableSpeculativeDecoding(true);
+        engineSettings.SetSpeculativeDecodingConfig(speculativeDecodingConfig);
         engineSettings.SetCacheDir(":nocache");
         engineSettings.EnableBenchmark();
         
@@ -71,11 +85,9 @@ public partial class MainPage : ContentPage
                 completionSource.TrySetResult(true);
         }
         
-        int result = conversation.SendMessageStream(OnChunk, message);
-        Console.WriteLine("Message sent: " + (result == 0));
-        
-        if (result == 0)
-            await completionSource.Task;
+        conversation.SendMessageStream(OnChunk, message);
+        Console.WriteLine("Message sent.");
+        await completionSource.Task;
         
         Console.WriteLine("result: " + sb);
         
