@@ -1,12 +1,58 @@
 <Project>
-    <ItemGroup Condition="'$(TargetPlatformIdentifier)' == 'ios'">
-        <_UAI_LiteRTLM_XCFrameworkInfo
-          Include="$(MSBuildThisFileDirectory)../runtimes/ios/native/*.xcframework/Info.plist" />
 
-        <NativeReference
-          Include="@(_UAI_LiteRTLM_XCFrameworkInfo->'%(RootDir)%(Directory)')">
-            <Kind>Framework</Kind>
-            <Frameworks>AudioToolbox AVFoundation CoreFoundation Foundation Security UIKit Metal</Frameworks>
-        </NativeReference>
-    </ItemGroup>
+    <PropertyGroup Condition="'$(TargetPlatformIdentifier)' == 'ios'">
+        <CollectBundleResourcesDependsOn>
+          $(CollectBundleResourcesDependsOn);
+          _EmbedLiteRTLMDependencies;
+        </CollectBundleResourcesDependsOn>
+    </PropertyGroup>
+
+    <Target Name="_FetchLiteRTLMDependencies"
+            Condition="'$(TargetPlatformIdentifier)' == 'ios'">
+        
+        <ItemGroup>
+          <_EmbedXCFrameworks Include="$([System.IO.Directory]::GetDirectories('$(MSBuildThisFileDirectory)../frameworks/ios/embedded'))"/>
+        </ItemGroup>
+    </Target>
+
+    <Target Name="_EmbedLiteRTLMDependencies"
+            Condition="('$(RuntimeIdentifier)' == 'ios-arm64' Or '$(RuntimeIdentifier)' == 'iossimulator-arm64') And '$(_CanOutputAppBundle)' == 'true'"
+            DependsOnTargets="_FetchLiteRTLMDependencies;_DetectSdkLocations;_GenerateBundleName"
+            Outputs="%(_EmbedXCFrameworks.Identity)">
+
+        <PropertyGroup>
+            <_FrameworkSlice Condition="'$(_SdkIsSimulator)' != 'true'">ios-arm64</_FrameworkSlice>
+            <_FrameworkSlice Condition="'$(_SdkIsSimulator)' == 'true'">ios-arm64-simulator</_FrameworkSlice>
+
+            <_FrameworkName>%(_EmbedXCFrameworks.FileName).framework</_FrameworkName>
+            <_FrameworkDir>%(_EmbedXCFrameworks.FullPath)/$(_FrameworkSlice)/$(_FrameworkName)</_FrameworkDir>
+        </PropertyGroup>
+
+        <ItemGroup>
+            <_CurrentFrameworkFiles Remove="@(_CurrentFrameworkFiles)"/>
+            <_CurrentFrameworkFiles Include="$(_FrameworkDir)/**/*"/>
+
+            <BundleResource Include="@(_CurrentFrameworkFiles)">
+                <LogicalName>Frameworks/$(_FrameworkName)/%(_CurrentFrameworkFiles.RecursiveDir)%(_CurrentFrameworkFiles.Filename)%(_CurrentFrameworkFiles.Extension)</LogicalName>
+                <Optimize>false</Optimize>
+            </BundleResource>
+
+            <CodesignBundle Include="$(_AppBundleName).app/Frameworks/$(_FrameworkName)" />
+        </ItemGroup>
+    </Target>
+
+    <Target Name="_LinkLiteRTLMDependencies"
+            Condition="('$(RuntimeIdentifier)' == 'ios-arm64' Or '$(RuntimeIdentifier)' == 'iossimulator-arm64') And '$(_CanOutputAppBundle)' == 'true'"
+            BeforeTargets="_SanitizeNativeReferences;_ExpandNativeReferences">
+
+        <ItemGroup>
+            <NativeReference Include="$([System.IO.Directory]::GetDirectories('$(MSBuildThisFileDirectory)../frameworks/ios/linked'))">
+                <Kind>Framework</Kind>
+                <Frameworks>AudioToolbox AVFoundation CoreFoundation Foundation Security UIKit Metal</Frameworks>
+                <ForceLoad>False</ForceLoad>
+                <SmartLink>False</SmartLink>
+                <IsCxx>True</IsCxx>
+            </NativeReference>
+        </ItemGroup>
+    </Target>
 </Project>

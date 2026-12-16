@@ -15,7 +15,7 @@
 using System;
 using System.Runtime.InteropServices;
 
-namespace Uralstech.UAI.LiteRTLM.Native;
+namespace Uralstech.UAI.LiteRTLM.Unsafe;
 
 internal static class PackageUnsafeUtils
 {
@@ -24,7 +24,7 @@ internal static class PackageUnsafeUtils
     {
         /// <summary>The pointer.</summary>
         public readonly IntPtr Ptr;
-            
+
         /// <summary>Size in bytes.</summary>
         public readonly UIntPtr Size;
 
@@ -37,7 +37,7 @@ internal static class PackageUnsafeUtils
         public unsafe void Dispose() =>
             NativeMemory.Free((void*)Ptr);
     }
-    
+
     /// <remarks>Allocates memory for SHORT-TERM usage.</remarks>
     public static unsafe TempMem Allocate<T>(int count, out Span<T> span)
         where T : unmanaged

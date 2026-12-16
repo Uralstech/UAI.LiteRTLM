@@ -30,22 +30,9 @@ public static class Accelerators
         if (Interlocked.Exchange(ref s_counter, 1) != 0)
             return;
 
-        if (OperatingSystem.IsIOS() || OperatingSystem.IsMacOS())
-        {
-            NativeLibrary.Load("libLiteRtTopKMetalSampler", typeof(NativeAPI).Assembly, DllImportSearchPath.AssemblyDirectory);
-            NativeLibrary.Load("libLiteRtMetalAccelerator", typeof(NativeAPI).Assembly, DllImportSearchPath.AssemblyDirectory);
-        }
-
         if (OperatingSystem.IsWindows())
         {
-            NativeLibrary.Load("libLiteRtWebGpuAccelerator", typeof(NativeAPI).Assembly, DllImportSearchPath.AssemblyDirectory);
-            NativeLibrary.Load("libLiteRtTopKWebGpuSampler", typeof(NativeAPI).Assembly, DllImportSearchPath.AssemblyDirectory);
-        }
-        
-        if (OperatingSystem.IsAndroid())
-        {
-            NativeLibrary.Load("libLiteRtOpenClAccelerator", typeof(NativeAPI).Assembly, DllImportSearchPath.AssemblyDirectory);
-            NativeLibrary.Load("libLiteRtTopKOpenClSampler", typeof(NativeAPI).Assembly, DllImportSearchPath.AssemblyDirectory);
+            NativeLibrary.Load("webgpu_dawn", typeof(NativeAPI).Assembly, DllImportSearchPath.AssemblyDirectory);
         }
     }
 }

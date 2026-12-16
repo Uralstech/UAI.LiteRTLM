@@ -8,8 +8,8 @@
 		<ImplicitUsings>disable</ImplicitUsings>
 		<Nullable>enable</Nullable>
 
+		<IsAotCompatible Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net7.0'))">true</IsAotCompatible>
 		<IsTrimmable>true</IsTrimmable>
-		<IsAotCompatible>true</IsAotCompatible>
 
 		<Deterministic>true</Deterministic>
 		<ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
@@ -74,12 +74,18 @@
 		<None
 		  Include="$(PluginsDir)/iOS/*.xcframework/**/*"
 		  Pack="true"
-		  PackagePath="runtimes/ios/native/%(RecursiveDir)%(Filename)%(Extension)">
+		  PackagePath="frameworks/ios/linked/%(RecursiveDir)%(Filename)%(Extension)">
 			<Link>$(ExternalLinkDir)/Native/ios/%(RecursiveDir)%(Filename)%(Extension)</Link>
 		</None>
 
-        <None
-          Include="buildTransitive\Uralstech.UAI.LiteRTLM.targets"
+		<None
+		  Include="$(PluginsDir)/iOS/Deps~/*.xcframework/**/*"
+		  Pack="true"
+		  PackagePath="frameworks/ios/embedded/%(RecursiveDir)%(Filename)%(Extension)">
+			<Link>$(ExternalLinkDir)/Native/ios/Dependencies/%(RecursiveDir)%(Filename)%(Extension)</Link>
+		</None>
+
+	    <None Include="buildTransitive/Uralstech.UAI.LiteRTLM.targets"
           Pack="true"
           PackagePath="buildTransitive/" />
 
