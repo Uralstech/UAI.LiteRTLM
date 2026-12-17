@@ -43,14 +43,10 @@ Technically, all native functions can fail, so every operation *can* throw a `Li
 
 ### Compatibility Table
 
-| UAI.LiteRTLM     | LiteRT-LM                      | Included Platforms                                                                | Included Accelerators                                                     |
-| ---------------- | ------------------------------ | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| 3.0.0            | v0.20.2 (`5a1cfa1`)            | Android (arm64)<br/>macOS (arm64)<br/>iOS (arm64, sim_arm64)<br/>Windows (x64)    | CPU<br/>OpenCL/GL (Android)<br/>Metal (macOS, iOS)<br/>WebGPU (Windows)   |
-| 3.0.0-preview.5  | v0.20.2 (`5a1cfa1`)            | Android (arm64)<br/>macOS (arm64)<br/>iOS (arm64, sim_arm64)<br/>Windows (x64)    | CPU<br/>OpenCL/GL (Android)<br/>Metal (macOS, iOS)<br/>WebGPU (Windows)   |
-| 3.0.0-preview.4  | v0.20.1 (`e88157c`)            | Android (arm64)<br/>macOS (arm64)<br/>iOS (arm64, sim_arm64)<br/>Windows (x64)    | CPU<br/>OpenCL/GL (Android)<br/>Metal (iOS)<br/>WebGPU (Windows, macOS)   |
-| 3.0.0-preview.3  | v0.20.1 (`12e5b65`)            | Android (arm64)<br/>macOS (arm64)<br/>iOS (arm64, sim_arm64)<br/>Windows (x64)    | CPU<br/>OpenCL/GL (Android)<br/>Metal (iOS)<br/>WebGPU (Windows, macOS)   |
-| 3.0.0-preview.2  | v0.20.0 (`95df4c2`)            | Android (arm64)<br/>macOS (arm64)<br/>iOS (arm64, sim_arm64)<br/>Windows (x64)    | CPU<br/>OpenCL/GL (Android)<br/>Metal (iOS)<br/>WebGPU (Windows, macOS)   |
-| 3.0.0-preview.1  | v0.19.1 (`7a03724`)            | Android (arm64)<br/>macOS (arm64)<br/>iOS (arm64, sim_arm64)<br/>Windows (x64)    | CPU<br/>OpenCL (Android)<br/>Metal (macOS, iOS)<br/>WebGPU (Windows)      |
+| UAI.LiteRTLM     | LiteRT-LM                      | Included Platforms                                                                    | Included Accelerators                                                     |
+| ---------------- | ------------------------------ | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| 3.1.0            | v0.21.0 (`a38b996`)            | Android (arm64)<br/>macOS (arm64)<br/>iOS (arm64, sim_arm64)<br/>Windows (x64, arm64) | CPU<br/>OpenCL/GL (Android)<br/>Metal (macOS, iOS)<br/>WebGPU (Windows)   |
+| 3.0.0            | v0.20.2 (`5a1cfa1`)            | Android (arm64)<br/>macOS (arm64)<br/>iOS (arm64, sim_arm64)<br/>Windows (x64)        | CPU<br/>OpenCL/GL (Android)<br/>Metal (macOS, iOS)<br/>WebGPU (Windows)   |
 
 #### LiteRT-LM Notes
 
@@ -61,34 +57,6 @@ There are no patches for this release.
 This package version does not contain Linux binaries. You can build your own or use these untested ones,
 built from [GitHub actions](https://github.com/Uralstech/UAI.LiteRTLM/actions/workflows/build-artifacts.yml):
 - [v0.20.2 (`5a1cfa1`), x64+WebGPU](https://github.com/Uralstech/UAI.LiteRTLM/actions/runs/48468423682/artifacts/16365196345)
-
-# [v0.20.1](#tab/litert-lm-notes-v0201)
-
-- Patched to fix [`C API build fails on Windows due to #if directives inside LITERT_LM_C_ASSIGN_OR_RETURN in engine.cc`](https://github.com/google-ai-edge/LiteRT-LM/issues/4891).
-- Uses WebGPU instead of Metal on macOS due to [`Gemma 4 E2B fails on Metal GPU backend with out-of-bounds buffer indices (31, 32)`](https://github.com/google-ai-edge/LiteRT-LM/issues/4886).
-- (`12e5b65`) Patched to fix [`C API build fails for Android on macOS due to ml_drift BUILD path resolution failure`](https://github.com/google-ai-edge/LiteRT-LM/issues/4964).
-- (`12e5b65`) Patched to fix [`C API build fails on Windows due to ml_drift narrowing conversion errors`](https://github.com/google-ai-edge/LiteRT-LM/issues/4942).
-
-> [Patch file (`e88157c`)](https://github.com/Uralstech/UAI.LiteRTLM/blob/master/Native/Patches/v0.20.1-rev.1.patch)<br/>
-> [Patch file (`12e5b65`)](https://github.com/Uralstech/UAI.LiteRTLM/blob/master/Native/Patches/v0.20.1.patch)
-
-This package version does not contain Linux binaries. You can build your own or use these untested ones,
-built from [GitHub actions](https://github.com/Uralstech/UAI.LiteRTLM/actions/workflows/build-artifacts.yml):
-- [v0.20.1 (`e88157c`), x64+WebGPU](https://github.com/Uralstech/UAI.LiteRTLM/actions/runs/48412977867/artifacts/16340902323)
-
-# [v0.20.0](#tab/litert-lm-notes-v0200)
-
-- Patched to fix [`C API build fails on Windows due to #if directives inside LITERT_LM_C_ASSIGN_OR_RETURN in engine.cc`](https://github.com/google-ai-edge/LiteRT-LM/issues/4891).
-- Uses WebGPU instead of Metal on macOS due to [`Gemma 4 E2B fails on Metal GPU backend with out-of-bounds buffer indices (31, 32)`](https://github.com/google-ai-edge/LiteRT-LM/issues/4886).
-
-> [Patch file](https://github.com/Uralstech/UAI.LiteRTLM/blob/master/Native/Patches/v0.20.0.patch)
-
-# [v0.19.1](#tab/litert-lm-notes-v0191)
-
-- GPU sampling disabled for Windows by patch to fix [`New GPU sampler architecture causes all decoding to fail on built C API builds on Windows`](https://github.com/google-ai-edge/LiteRT-LM/issues/4613).
-- `libwebgpu_dawn` packaged for Android and macOS due to [`macOS and Android C API builds have hard dependency on libwebgpu_dawn`](https://github.com/google-ai-edge/LiteRT-LM/issues/4611).
-
-> [Patch file](https://github.com/Uralstech/UAI.LiteRTLM/blob/master/Native/Patches/v0.19.1.patch)
 
 ---
 

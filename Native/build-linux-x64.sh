@@ -12,7 +12,7 @@ PREBUILTS_DIR="./prebuilt"
 CLEANUP_FILES=""
 trap 'for file in ${CLEANUP_FILES}; do rm -rf "${file}"; done' EXIT
 
-PREBUILT_LIBS_COMMON="libGemmaModelConstraintProvider"
+PREBUILT_LIBS_COMMON=""
 
 build() {
     local config="$1"
