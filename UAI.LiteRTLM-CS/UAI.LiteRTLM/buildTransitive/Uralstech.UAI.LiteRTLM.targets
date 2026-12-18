@@ -37,7 +37,7 @@
                 <Optimize>false</Optimize>
             </BundleResource>
 
-            <SkipCodesignItems Include="Frameworks/$(_FrameworkName)/%(_EmbedXCFrameworks.FileName)" />
+            <!-- <SkipCodesignItems Include="Frameworks/$(_FrameworkName)/%(_EmbedXCFrameworks.FileName)" /> -->
         </ItemGroup>
     </Target>
     

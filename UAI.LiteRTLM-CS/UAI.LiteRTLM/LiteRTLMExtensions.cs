@@ -54,7 +54,7 @@ public static class LiteRTLMExtensions
         if (s_handle != IntPtr.Zero)
             return s_handle;
 
-        const string Dylib = $"lib{Core.Lib}.dylib";
+        const string Dylib = $"lib{Core.Lib}";
         const string Framework = $"{Dylib}.framework";
         
         string libPath = Path.Combine(AppContext.BaseDirectory, "Frameworks", Framework, Dylib);

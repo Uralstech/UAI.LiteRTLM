@@ -41,6 +41,10 @@ namespace Uralstech.UAI.LiteRTLM.Editor
                 || !PathUtils.GetPackagePath(out string? packagePath))
                 return;
 
+            string dependencies = Path.Combine(packagePath, DependenciesPath);
+            if (!Directory.Exists(dependencies))
+                return;
+
             string buildOutput = report.summary.outputPath;
             string projectPath = PBXProject.GetPBXProjectPath(buildOutput);
             
@@ -48,7 +52,6 @@ namespace Uralstech.UAI.LiteRTLM.Editor
             project.ReadFromFile(projectPath);
             
             string mainTargetGuid = project.GetUnityMainTargetGuid();
-            string dependencies = Path.Combine(packagePath, DependenciesPath);
             foreach (DirectoryInfo directory in new DirectoryInfo(dependencies).EnumerateDirectories())
             {
                 string destination = Path.Combine(buildOutput, "Frameworks", directory.Name);
