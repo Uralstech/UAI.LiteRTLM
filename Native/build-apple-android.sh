@@ -176,6 +176,11 @@ build android_arm64 --linkopt=-Wl,-z,max-page-size=16384    \
 
 copy_common_libs android arm64 so Android
 
+build android_x86_64 --linkopt=-Wl,-z,max-page-size=16384   \
+                     --linkopt=-Wl,-z,common-page-size=16384 || exit 1
+
+copy_common_libs android x86_64 so Android
+
 # ------------------------------  macOS  ------------------------------
 
 build macos_arm64 --linkopt=-Wl,-rpath,@loader_path         \
