@@ -210,7 +210,7 @@ jobs:
       with:
         module-root: Native/LiteRT-LM
         bazelisk-cache: true
-        disk-cache: ${{ runner.os }}-${{ github.workflow }}
+        disk-cache: ${{ runner.os }}-${{ runner.arch }}-${{ github.workflow }}
         repository-cache: true
         
     - name: Build
@@ -267,7 +267,7 @@ jobs:
       with:
         module-root: Native/LiteRT-LM
         bazelisk-cache: true
-        disk-cache: ${{ runner.os }}-${{ github.workflow }}
+        disk-cache: ${{ runner.os }}-${{ runner.arch }}-${{ github.workflow }}
         repository-cache: true
         
     - name: Build
