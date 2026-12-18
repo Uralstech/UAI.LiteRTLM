@@ -66,8 +66,8 @@ if not exist "%WIN_LIBS_DST%" mkdir "%WIN_LIBS_DST%"
 
 call bazelisk                               ^
     --output_base="%BAZEL_OUT%"             ^
-    --config="windows_%ARCH%"               ^
-    build //python/litert_lm:copy_dxcompiler_dll
+    build --config="windows_%ARCH%"         ^
+    //python/litert_lm:copy_dxcompiler_dll
 
 if errorlevel 1 exit /b 1
 
@@ -75,8 +75,8 @@ call :force_copy_file "%WIN_LIBS_SRC%\dxcompiler.dll" "%WIN_LIBS_DST%\dxcompiler
 
 call bazelisk                               ^
     --output_base="%BAZEL_OUT%"             ^
-    --config="windows_%ARCH%"               ^
-    build //python/litert_lm:copy_dxil_dll
+    build --config="windows_%ARCH%"         ^
+    s//python/litert_lm:copy_dxil_dll
 
 if errorlevel 1 exit /b 1
 
@@ -94,7 +94,7 @@ if not "%LITERTLM_PATCH%"=="" git apply "%LITERTLM_PATCH%"
 
 :: ------------------------------ Windows ------------------------------
 
-:: Note: Set $env:BAZEL_SH, JAVA_HOME before running + you need WSL
+:: Note: Set $env:BAZEL_SH, JAVA_HOME, BAZEL_VS, BAZEL_VC before running + you need WSL
 :: Note: Unity needs to load the webgpu_dawn on startup or litert-lm.dll
 :: will crash the entire process when trying to load it.
 
