@@ -196,8 +196,8 @@ copy_ios_output sim_arm64 "${ios_out}"
 
 package_xcframeworks_ios "${ios_out}" "arm64 sim_arm64" || exit 1
 
-echo "LITERT_LM_REV = \"${HEAD_COMMIT}\"" > "${PLUGIN_DIR}/.build_sources.arm64.txt"
-echo "LITERTLM_PATCH = \"${LITERTLM_PATCH}\"" >> "${PLUGIN_DIR}/.build_sources.arm64.txt"
+echo "LITERT_LM_REV = \"${HEAD_COMMIT}\"" > "${PLUGIN_DIR}/.build_sources.apple_android.txt"
+echo "LITERTLM_PATCH = \"${LITERTLM_PATCH}\"" >> "${PLUGIN_DIR}/.build_sources.apple_android.txt"
 
 if [[ -n "${LITERTLM_PATCH:-}" ]]; then
     git apply -R "${LITERTLM_PATCH}"
