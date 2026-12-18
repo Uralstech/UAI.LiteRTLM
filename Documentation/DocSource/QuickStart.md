@@ -57,11 +57,9 @@ Technically, all native functions can fail, so every operation *can* throw a `Li
 
 There are no patches for this release.
 
-<!--
 This package version does not contain Linux binaries. You can build your own or use these untested ones,
 built from [GitHub actions](https://github.com/Uralstech/UAI.LiteRTLM/actions/workflows/build-artifacts.yml):
-- [v0.21.0 (`a38b996`), x64+WebGPU](https://github.com/Uralstech/UAI.LiteRTLM/actions/runs/48468423682/artifacts/16365196345)
--->
+- [v0.21.0 (`a38b996`), x64+WebGPU](https://github.com/Uralstech/UAI.LiteRTLM/actions/runs/50208728576/artifacts/17187964377)
 
 # [v0.20.2](#tab/litert-lm-notes-v0202)
 
