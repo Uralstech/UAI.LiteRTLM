@@ -9,7 +9,7 @@ on:
         options:
           - all
           - apple-android
-          - windows-x64
+          - windows
           - linux-x64
         default: all
 
@@ -94,8 +94,8 @@ jobs:
         include-hidden-files: true
         if-no-files-found: error
 
-  build-windows-x64:
-    if: ${{ inputs.platform == 'all' || inputs.platform == 'windows-x64' }}
+  build-windows:
+    if: ${{ inputs.platform == 'all' || inputs.platform == 'windows' }}
     runs-on: windows-latest
     steps:
     - name: Enable Long Paths
@@ -171,7 +171,7 @@ jobs:
 
     - uses: actions/upload-artifact@v7
       with:
-        name: WindowsX64
+        name: Windows
         path: bin/
         include-hidden-files: true
         if-no-files-found: error
