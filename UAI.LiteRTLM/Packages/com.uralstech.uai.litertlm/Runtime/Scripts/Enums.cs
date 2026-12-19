@@ -54,7 +54,7 @@ namespace Uralstech.UAI.LiteRTLM
 
     /// <remarks>Represents the type of sampler.</remarks>
     public enum SamplerType : int
-    { 
+    {
         /// <summary>
         /// Default fallback/unspecified: uses the model metadata's default sampler
         /// parameters when present, or greedy decoding otherwise.
@@ -194,11 +194,24 @@ namespace Uralstech.UAI.LiteRTLM
         Llm         = 1,
         Embedding   = 2,
     }
-    
+
     public static class BackendNames
     {
         public const string CPU = "cpu";
         public const string GPU = "gpu";
         public const string NPU = "npu";
+    }
+
+    /// <summary>(EXPERIMENTAL API) KV cache quantization type for inference.</summary>
+    public enum KvCacheType : int
+    {
+        /// <summary>Uses the model/backend default KV cache representation.</summary>
+        Default = 0,
+
+        /// <summary>
+        /// Uses dynamic INT8 KV cache quantization on global attention layers for
+        /// supported Artisan GPU models when static range quantization is not used.
+        /// </summary>
+        Int8    = 1,
     }
 }

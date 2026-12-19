@@ -75,7 +75,8 @@ namespace Uralstech.UAI.LiteRTLM.Native
     /// The caller MUST destroy every session and conversation created from an
     /// engine before destroying the engine itself. Destroying an engine with
     /// live children, or using a child after its engine has been destroyed, is
-    /// undefined behavior.
+    /// undefined behavior. The same holds for decision engines created with
+    /// <see cref="DecisionEngineH.litert_lm_experimental_decision_engine_create_from_engine"/>
     /// </para>
     /// <para>
     /// Handles are not thread-safe; see the threading model notes above.
@@ -84,7 +85,7 @@ namespace Uralstech.UAI.LiteRTLM.Native
     public static class EngineH
     {
         public const int LiteRTLMTargetVersionMajor = 1;
-        public const int LiteRTLMTargetVersionMinor = 1;
+        public const int LiteRTLMTargetVersionMinor = 2;
         public const int LiteRTLMTargetVersionPatch = 0;
 
         /// <summary>
@@ -314,8 +315,9 @@ namespace Uralstech.UAI.LiteRTLM.Native
         /// <see cref="SpeculativeDecodingMode.Adaptive"/> load the speculative decoding
         /// drafter (e.g. MTP) when the engine is created. On a session of an engine
         /// whose mode is <see cref="SpeculativeDecodingMode.Off"/>, they load the drafter
-        /// lazily on the first request that needs it (CPU and GPU only; the NPU backend
-        /// decodes without speculation).
+        /// lazily on the first request that needs it (CPU and GPU only; the Artisan GPU
+        /// backend requires enabling speculative decoding on the engine settings, and
+        /// the NPU backend decodes without speculation).
         /// </para>
         /// </summary>
         /// <param name="config">The config to modify.</param>
@@ -348,8 +350,8 @@ namespace Uralstech.UAI.LiteRTLM.Native
         /// </para>
         /// <para>
         /// If unset, the session inherits the engine's lenience, and the engine's
-        /// lenience defaults to <c>0</c>. The NPU backend does not support lenience: it logs a
-        /// warning and stays exact.
+        /// lenience defaults to <c>0</c>. The NPU and Artisan GPU backends do not support
+        /// lenience: they log a warning and stay exact.
         /// </para>
         /// </remarks>
         /// <param name="config">The config to modify.</param>
@@ -363,7 +365,7 @@ namespace Uralstech.UAI.LiteRTLM.Native
         [DllImport(Core.Lib, CallingConvention = CallingConvention.Cdecl)]
         public static extern StatusCode litert_lm_speculative_decoding_config_set_lenience(
             SpeculativeDecodingConfigHandle config, float lenience);
-        
+
         /// <summary>
         /// Sets the speculative decoding config of this session, which overrides the
         /// engine's config (see <see cref="litert_lm_engine_settings_set_speculative_decoding_config"/>).
@@ -707,7 +709,10 @@ namespace Uralstech.UAI.LiteRTLM.Native
         /// Creates LiteRT LM Engine Settings.
         /// </summary>
         /// <param name="modelPath">The path to the model file.</param>
-        /// <param name="backendStr">The backend to use (e.g., "cpu", "gpu").</param>
+        /// <param name="backendStr">
+        /// The backend to use (e.g., "cpu", "gpu"), or <see langword="null"/> or "" to
+        /// let the engine choose its default: CPU, or GPU on Web.
+        /// </param>
         /// <param name="visionBackendStr">
         /// The vision backend to use, or <see langword="null"/> if not set.
         /// </param>
@@ -728,7 +733,7 @@ namespace Uralstech.UAI.LiteRTLM.Native
         [DllImport(Core.Lib, CallingConvention = CallingConvention.Cdecl)]
         public static extern StatusCode litert_lm_engine_settings_create(
             [MarshalAs(UnmanagedType.LPUTF8Str)] string modelPath,
-            [MarshalAs(UnmanagedType.LPUTF8Str)] string backendStr,
+            [MarshalAs(UnmanagedType.LPUTF8Str)] string? backendStr,
             [MarshalAs(UnmanagedType.LPUTF8Str)] string? visionBackendStr,
             [MarshalAs(UnmanagedType.LPUTF8Str)] string? audioBackendStr,
             out EngineSettingsHandle outSettings);
@@ -739,7 +744,10 @@ namespace Uralstech.UAI.LiteRTLM.Native
         /// <paramref name="fd"/> is negative, ownership is not taken.
         /// </summary>
         /// <param name="fd">The file descriptor of the model.</param>
-        /// <param name="backendStr">The backend to use (e.g., "cpu", "gpu").</param>
+        /// <param name="backendStr">
+        /// The backend to use (e.g., "cpu", "gpu"), or <see langword="null"/> or "" to
+        /// let the engine choose its default: CPU, or GPU on Web.
+        /// </param>
         /// <param name="visionBackendStr">
         /// The vision backend to use, or <see langword="null"/> if not set.
         /// </param>
@@ -759,7 +767,7 @@ namespace Uralstech.UAI.LiteRTLM.Native
         /// </returns>
         [DllImport(Core.Lib, CallingConvention = CallingConvention.Cdecl)]
         public static extern StatusCode litert_lm_engine_settings_create_from_raw_file_descriptor(
-            int fd, [MarshalAs(UnmanagedType.LPUTF8Str)] string backendStr,
+            int fd, [MarshalAs(UnmanagedType.LPUTF8Str)] string? backendStr,
             [MarshalAs(UnmanagedType.LPUTF8Str)] string? visionBackendStr,
             [MarshalAs(UnmanagedType.LPUTF8Str)] string? audioBackendStr,
             out EngineSettingsHandle outSettings);
@@ -904,7 +912,8 @@ namespace Uralstech.UAI.LiteRTLM.Native
         /// the backend and used for inference. To run complete token generation, keep
         /// at least one prefill signature and <c>"decode"</c> in the selection. When MTP is
         /// enabled, make sure <c>"verify"</c> is also included. By default, every signature
-        /// of the model is used.
+        /// of the model is used, except that NVIDIA's TensorRT-RTX backend leaves out every
+        /// prefill signature but the largest. To use a smaller one there, select it.
         /// </summary>
         /// <param name="settings">The engine settings.</param>
         /// <param name="signatures">The signature keys to select.</param>
@@ -917,7 +926,7 @@ namespace Uralstech.UAI.LiteRTLM.Native
         [DllImport(Core.Lib, CallingConvention = CallingConvention.Cdecl)]
         public static extern StatusCode litert_lm_engine_settings_set_selected_signatures(
             EngineSettingsHandle settings, IntPtr[] signatures, UIntPtr numSignatures);
-        
+
         /// <summary>
         /// Sets the activation data type.
         /// </summary>
@@ -1680,6 +1689,22 @@ namespace Uralstech.UAI.LiteRTLM.Native
         public static extern StatusCode litert_lm_benchmark_info_get_total_init_time_in_second(
             BenchmarkInfoHandle benchmarkInfo, out double outSeconds);
 
+        /// <summary>Returns the elapsed time from engine initialization to completion of the first decode step, in seconds.</summary>
+        /// <remarks>
+        /// The time is measured with a single monotonic clock and is meaningful only for
+        /// back-to-back cold-start runs on a freshly created engine. Returns <c>0</c> if it was
+        /// not recorded.
+        /// </remarks>
+        /// <param name="benchmarkInfo">The benchmark info object.</param>
+        /// <param name="outSeconds">On success, receives the time in seconds, or <c>0</c> if it was not recorded.</param>
+        /// <returns>
+        /// <see cref="StatusCode.Ok"/> on success, or another <see cref="StatusCode"/> on failure.
+        /// Returns <see cref="StatusCode.InvalidArgument"/> if <paramref name="benchmarkInfo"/> is invalid.
+        /// </returns>
+        [DllImport(Core.Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern StatusCode litert_lm_benchmark_info_get_init_to_first_token_time_in_second(
+            BenchmarkInfoHandle benchmarkInfo, out double outSeconds);
+
         /// <summary>
         /// Returns the number of prefill turns.
         /// </summary>
@@ -1857,6 +1882,17 @@ namespace Uralstech.UAI.LiteRTLM.Native
         [DllImport(Core.Lib, CallingConvention = CallingConvention.Cdecl)]
         public static extern StatusCode litert_lm_stream_chunk_get_error(
             StreamChunkHandle chunk, out IntPtr outError);
+
+        /// <summary>Gets the status code associated with a stream chunk, if any.</summary>
+        /// <param name="chunk">The stream chunk.</param>
+        /// <param name="outStatus">On success, receives the chunk status, which is <see cref="StatusCode.Ok"/> when the chunk carries no error.</param>
+        /// <returns>
+        /// <see cref="StatusCode.Ok"/> on success, or another <see cref="StatusCode"/> on failure.
+        /// Returns <see cref="StatusCode.InvalidArgument"/> if <paramref name="chunk"/> is invalid.
+        /// </returns>
+        [DllImport(Core.Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern StatusCode litert_lm_stream_chunk_get_status_code(
+            StreamChunkHandle chunk, out StatusCode outStatus);
 
         /// <summary>
         /// Callback for streaming responses.

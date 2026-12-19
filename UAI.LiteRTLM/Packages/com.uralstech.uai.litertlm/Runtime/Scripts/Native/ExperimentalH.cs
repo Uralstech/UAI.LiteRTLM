@@ -85,7 +85,57 @@ namespace Uralstech.UAI.LiteRTLM.Native
         [DllImport(Core.Lib, CallingConvention = CallingConvention.Cdecl)]
         public static extern StatusCode litert_lm_experimental_engine_settings_set_enable_debugger(
             EngineSettingsHandle settings, [MarshalAs(UnmanagedType.I1)] bool enableDebugger);
-        
+
+        /// <summary>Sets whether the GPU backend uses the IrModel initialization path.</summary>
+        /// <remarks>
+        /// When unset, the engine uses its default. On non-GPU backends, this setting has no
+        /// effect and is safely ignored.
+        /// </remarks>
+        /// <param name="settings">The engine settings.</param>
+        /// <param name="useIrModel">Whether to use the IrModel path on the GPU backend.</param>
+        /// <returns>
+        /// <see cref="StatusCode.Ok"/> on success, or <see cref="StatusCode.InvalidArgument"/>
+        /// if <paramref name="settings"/> is invalid.
+        /// </returns>
+        [DllImport(Core.Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern StatusCode litert_lm_experimental_engine_settings_set_gpu_use_ir_model(
+            EngineSettingsHandle settings, [MarshalAs(UnmanagedType.I1)] bool useIrModel);
+
+        /// <summary>Sets the target size in MiB for splitting multi-token GQA prefill attention scores across query-head chunks.</summary>
+        /// <remarks>
+        /// This reduces peak intermediate score buffer size. Negative values (for example,
+        /// <c>-1</c>) disable head-chunked attention; <c>0</c> (the default) autosizes up to
+        /// 768 MiB based on available GPU memory, using 768 MiB when GPU memory is unknown; and
+        /// positive values set the per-chunk target size. This setting is supported only by the
+        /// GPU Artisan backend. On other backends it has no effect.
+        /// </remarks>
+        /// <param name="settings">The engine settings.</param>
+        /// <param name="headChunkedAttentionMib">Target chunk size in MiB: below <c>0</c> disables, <c>0</c> autosizes, above <c>0</c> sets the target.</param>
+        /// <returns>
+        /// <see cref="StatusCode.Ok"/> on success, or <see cref="StatusCode.InvalidArgument"/>
+        /// if <paramref name="settings"/> is invalid.
+        /// </returns>
+        [DllImport(Core.Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern StatusCode litert_lm_experimental_engine_settings_set_head_chunked_attention_mib(
+            EngineSettingsHandle settings, int headChunkedAttentionMib);
+
+        /// <summary>Sets the KV cache quantization type for the engine.</summary>
+        /// <remarks>
+        /// <see cref="KvCacheType.Int8"/> enables dynamic INT8 KV cache quantization on global
+        /// attention layers for supported Artisan GPU models when static range quantization is
+        /// not used. If selected for another model or backend, a warning is logged and
+        /// execution continues with the default KV cache.
+        /// </remarks>
+        /// <param name="settings">The engine settings.</param>
+        /// <param name="kvCacheType">The KV cache type.</param>
+        /// <returns>
+        /// <see cref="StatusCode.Ok"/> on success, or <see cref="StatusCode.InvalidArgument"/>
+        /// if <paramref name="settings"/> is invalid.
+        /// </returns>
+        [DllImport(Core.Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern StatusCode litert_lm_experimental_engine_settings_set_kv_cache_type(
+            EngineSettingsHandle settings, KvCacheType kvCacheType);
+
         /// <summary>
         /// Gets debug info for the session. The caller is responsible for releasing the
         /// returned handle using <see cref="SessionDebugInfoHandle.Dispose"/>.

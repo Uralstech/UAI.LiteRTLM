@@ -200,9 +200,20 @@ namespace Uralstech.UAI.LiteRTLM
         /// </param>
         public void SetToolChoice(string? toolChoiceJson) =>
         LockedExecute(handle => ConversationH.litert_lm_conversation_optional_args_set_tool_choice(handle, toolChoiceJson));
+
+        /// <summary>Sets whether another message will be sent before generating a response.</summary>
+        /// <remarks>
+        /// When <see langword="true"/>, the send operation prefills this message into the KV cache
+        /// without decoding. The next message should use the default value to append it and
+        /// generate a response. This requires a prompt template that supports multi-prefill.
+        /// </remarks>
+        /// <param name="hasPendingMessage">Whether to prefill the message without decoding.</param>
+        public void SetHasPendingMessage(bool hasPendingMessage) =>
+            LockedExecute(handle => ConversationH.litert_lm_conversation_optional_args_set_has_pending_message(handle, hasPendingMessage));
     }
 
     /// <summary>JSON response returned by <see cref="Conversation.SendMessage"/>.</summary>
+    /// <remarks>The response includes the message, its <c>finish_reason</c>, and any reported <c>executor_stats</c>.</remarks>
     public sealed class JsonResponse : LiteRTLMWrapper<JsonResponseHandle>
     {
         internal JsonResponse(JsonResponseHandle handle)
@@ -211,6 +222,7 @@ namespace Uralstech.UAI.LiteRTLM
         }
 
         /// <summary>Returns the JSON response string.</summary>
+        /// <remarks>The JSON includes the message, its <c>finish_reason</c>, and any reported <c>executor_stats</c>.</remarks>
         public string? GetString() =>
             LockedExecute(handle => (ConversationH.litert_lm_json_response_get_string(handle, out IntPtr textPtr),
                 textPtr != IntPtr.Zero ? Marshal.PtrToStringUTF8(textPtr) : null));

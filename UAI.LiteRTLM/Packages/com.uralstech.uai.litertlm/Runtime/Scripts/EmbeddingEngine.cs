@@ -25,10 +25,13 @@ namespace Uralstech.UAI.LiteRTLM
     {
         /// <summary>Creates LiteRT LM Embedding Engine Settings from a model file path.</summary>
         /// <param name="modelPath">The path to the model file.</param>
-        /// <param name="backend">The main backend to use (e.g., "cpu", "gpu", "npu").</param>
+        /// <param name="backend">
+        /// The backend to use (e.g., "cpu", "gpu", "npu"), or <see langword="null"/> or
+        /// "" to let the engine choose its default: CPU, or GPU on Web.
+        /// </param>
         /// <param name="visionBackend">The vision backend to use, or <see langword="null"/> if not set.</param>
         /// <param name="audioBackend">The audio backend to use, or <see langword="null"/> if not set.</param>
-        public EmbeddingEngineSettings(string modelPath, string backend, string? visionBackend = null, string? audioBackend = null)
+        public EmbeddingEngineSettings(string modelPath, string? backend, string? visionBackend = null, string? audioBackend = null)
         {
             LiteRTLMException.Check(EmbeddingEngineH.litert_lm_embedding_engine_settings_create(
                 modelPath, backend, visionBackend, audioBackend, out EmbeddingEngineSettingsHandle handle));
@@ -79,6 +82,22 @@ namespace Uralstech.UAI.LiteRTLM
         /// <param name="visionTokensPerImage">The vision tokens per image.</param>
         public void SetVisionTokensPerImage(int visionTokensPerImage) =>
             LockedExecute(handle => EmbeddingEngineH.litert_lm_embedding_engine_settings_set_vision_tokens_per_image(handle, visionTokensPerImage));
+
+        /// <summary>Sets the smallest vision encoder signature to load, in vision tokens per image.</summary>
+        /// <remarks>
+        /// Smaller signatures are not loaded, which saves memory. When unset, NPU and Web load
+        /// a single matching signature, while CPU and GPU load every signature up to the
+        /// configured vision token count. Pass <c>0</c> to load every signature up to that count.
+        /// </remarks>
+        /// <param name="minVisionTokensPerImage">The minimum vision tokens per image; a negative value restores the engine default.</param>
+        public void SetMinVisionTokensPerImage(int minVisionTokensPerImage) =>
+            LockedExecute(handle => EmbeddingEngineH.litert_lm_embedding_engine_settings_set_min_vision_tokens_per_image(handle, minVisionTokensPerImage));
+
+        /// <summary>Sets the compute unit preferred by Apple CoreAI for the NPU backend.</summary>
+        /// <remarks>Applies to the main, vision, and audio executors. If unset, the Neural Engine is preferred.</remarks>
+        /// <param name="computeUnit">One of <c>"auto"</c>, <c>"cpu"</c>, <c>"gpu"</c> or <c>"neural_engine"</c>, case-insensitive.</param>
+        public void SetAppleCoreAIComputeUnit(string computeUnit) =>
+            LockedExecute(handle => EmbeddingEngineH.litert_lm_embedding_engine_settings_set_apple_coreai_compute_unit(handle, computeUnit));
 
         /// <summary>Sets the activation data type.</summary>
         /// <param name="activationDataType">The activation data type.</param>
