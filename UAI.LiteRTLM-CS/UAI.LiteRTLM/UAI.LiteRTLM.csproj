@@ -66,10 +66,38 @@
 		</None>
 
 		<None
+		  Include="$(PluginsDir)/Windows/arm64/*.dll"
+		  Pack="true"
+		  PackagePath="runtimes/win-arm64/native/">
+			<Link>$(ExternalLinkDir)/Native/win-arm64/%(Filename)%(Extension)</Link>
+		</None>
+
+		<None
+		  Include="$(PluginsDir)/Linux/x86_64/*.so"
+		  Pack="true"
+		  PackagePath="runtimes/linux-x64/native/">
+			<Link>$(ExternalLinkDir)/Native/linux-x64/%(Filename)%(Extension)</Link>
+		</None>
+
+		<None
+		  Include="$(PluginsDir)/Linux/arm64/*.so"
+		  Pack="true"
+		  PackagePath="runtimes/linux-arm64/native/">
+			<Link>$(ExternalLinkDir)/Native/linux-arm64/%(Filename)%(Extension)</Link>
+		</None>
+
+		<None
 		  Include="$(PluginsDir)/Android/arm64/*.so"
 		  Pack="true"
 		  PackagePath="runtimes/android-arm64/native/">
 			<Link>$(ExternalLinkDir)/Native/android-arm64/%(Filename)%(Extension)</Link>
+		</None>
+
+		<None
+		  Include="$(PluginsDir)/Android/x86_64/*.so"
+		  Pack="true"
+		  PackagePath="runtimes/android-x64/native/">
+			<Link>$(ExternalLinkDir)/Native/android-x64/%(Filename)%(Extension)</Link>
 		</None>
 
 		<None
@@ -83,7 +111,7 @@
 		  Include="$(PluginsDir)/iOS/Deps~/*.xcframework/**/*"
 		  Pack="true"
 		  PackagePath="f/e/%(RecursiveDir)%(Filename)%(Extension)">
-			<Link>$(ExternalLinkDir)/Native/ios/Dependencies/%(RecursiveDir)%(Filename)%(Extension)</Link>
+			<Link>$(ExternalLinkDir)/Native/ios/%(RecursiveDir)%(Filename)%(Extension)</Link>
 		</None>
 
 	    <None Include="buildTransitive/Uralstech.UAI.LiteRTLM.targets"
@@ -91,14 +119,7 @@
           PackagePath="buildTransitive/" />
 
 		<None
-		  Include="$(PluginsDir)/.build_sources.arm64.txt"
-		  Pack="true"
-		  PackagePath="">
-			<Link>$(ExternalLinkDir)/Native/%(Filename)%(Extension)</Link>
-		</None>
-
-		<None
-		  Include="$(PluginsDir)/.build_sources.windows_x64.txt"
+		  Include="$(PluginsDir)/.build_sources.*.txt"
 		  Pack="true"
 		  PackagePath="">
 			<Link>$(ExternalLinkDir)/Native/%(Filename)%(Extension)</Link>
@@ -115,25 +136,5 @@
 		  Include="README.md"
 		  Pack="true"
 		  PackagePath="" />
-	</ItemGroup>
-
-	<ItemGroup>
-		<None
-		  Condition="$([MSBuild]::IsOSPlatform('OSX'))"
-		  Include="$(PluginsDir)/macOS/arm64/*.dylib"
-		  Pack="false">
-			<Link>$(ExternalLinkDir)/Native/Dev/%(Filename)%(Extension)</Link>
-			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
-			<TargetPath>%(Filename)%(Extension)</TargetPath>
-		</None>
-
-		<None
-		  Condition="$([MSBuild]::IsOSPlatform('Windows'))"
-		  Include="$(PluginsDir)/Windows/x86_64/*.dll"
-		  Pack="false">
-			<Link>$(ExternalLinkDir)/Native/Dev/%(Filename)%(Extension)</Link>
-			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
-			<TargetPath>%(Filename)%(Extension)</TargetPath>
-		</None>
 	</ItemGroup>
 </Project>
