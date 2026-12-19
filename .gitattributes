@@ -13,3 +13,5 @@ UAI.LiteRTLM/Packages/com.uralstech.uai.litertlm/Runtime/Plugins/iOS/Deps~/libLi
 UAI.LiteRTLM/Packages/com.uralstech.uai.litertlm/Runtime/Plugins/iOS/Deps~/libLiteRtMetalAccelerator.xcframework/ios-arm64-simulator/libLiteRtMetalAccelerator.framework/libLiteRtMetalAccelerator filter=lfs diff=lfs merge=lfs -text
 UAI.LiteRTLM/Packages/com.uralstech.uai.litertlm/Runtime/Plugins/iOS/liblitert-lm.xcframework/ios-arm64/liblitert-lm.framework/liblitert-lm filter=lfs diff=lfs merge=lfs -text
 UAI.LiteRTLM/Packages/com.uralstech.uai.litertlm/Runtime/Plugins/iOS/liblitert-lm.xcframework/ios-arm64-simulator/liblitert-lm.framework/liblitert-lm filter=lfs diff=lfs merge=lfs -text
+UAI.LiteRTLM.Omni/Packages/com.uralstech.uai.litertlm.omni/Runtime/Plugins/iOS/liblitert-lm-omni.xcframework/ios-arm64/liblitert-lm-omni.framework/liblitert-lm-omni filter=lfs diff=lfs merge=lfs -text
+UAI.LiteRTLM.Omni/Packages/com.uralstech.uai.litertlm.omni/Runtime/Plugins/iOS/liblitert-lm-omni.xcframework/ios-arm64-simulator/liblitert-lm-omni.framework/liblitert-lm-omni filter=lfs diff=lfs merge=lfs -text
