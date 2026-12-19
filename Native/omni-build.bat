@@ -10,7 +10,7 @@ set "PLUGIN_DIR=..\..\UAI.LiteRTLM.Omni\Packages\com.uralstech.uai.litertlm.omni
 set "BUILD_DIR=.\bazel-bin\c"
 set "BAZEL_OUT=%DRIVE%\bzl"
 
-set "PREBUILT_LIBS_COMMON=libGemmaModelConstraintProvider"
+set "PREBUILT_LIBS_COMMON="
 
 goto :main
 
@@ -57,15 +57,17 @@ call :force_copy_file "%BUILD_DIR%\%BUILT_SYMBOL%.%EXT%" "%LIBS_DST_DIR%\%BUILT_
 
 exit /b 0
 
-:copy_windows_x64_libs
+:copy_windows_libs
+set "ARCH=%~1"
 set "WIN_LIBS_SRC=.\bazel-bin\python\litert_lm"
-set "WIN_LIBS_DST=%PLUGIN_DIR%\Windows\x86_64"
+set "WIN_LIBS_DST=%PLUGIN_DIR%\Windows\%ARCH%"
 
 if not exist "%WIN_LIBS_DST%" mkdir "%WIN_LIBS_DST%"
 
 call bazelisk                               ^
     --output_base="%BAZEL_OUT%"             ^
-    build //python/litert_lm:copy_dxcompiler_dll
+    build --config="windows_%ARCH%"         ^
+    //python/litert_lm:copy_dxcompiler_dll
 
 if errorlevel 1 exit /b 1
 
@@ -73,7 +75,8 @@ call :force_copy_file "%WIN_LIBS_SRC%\dxcompiler.dll" "%WIN_LIBS_DST%\dxcompiler
 
 call bazelisk                               ^
     --output_base="%BAZEL_OUT%"             ^
-    build //python/litert_lm:copy_dxil_dll
+    build --config="windows_%ARCH%"         ^
+    s//python/litert_lm:copy_dxil_dll
 
 if errorlevel 1 exit /b 1
 
@@ -95,12 +98,12 @@ if not "%LITERTLM_PATCH%"=="" git apply "%LITERTLM_PATCH%"
 :: Note: Unity needs to load the webgpu_dawn on startup or litert-lm-omni.dll
 :: will crash the entire process when trying to load it.
 
-call :build windows "--cxxopt=/utf-8"
+call :build windows_x86_64
 
 if errorlevel 1 exit /b 1
 
-call :copy_common_libs "litert-lm-omni" windows x86_64 dll Windows "webgpu_dawn"
-call :copy_windows_x64_libs
+call :copy_common_libs "litert-lm" windows x86_64 dll Windows "webgpu_dawn"
+call :copy_windows_libs x86_64
 
 echo LITERT_LM_REV = "%HEAD_COMMIT%" > "%PLUGIN_DIR%\.build_sources.windows_x64.txt"
 echo LITERTLM_PATCH = "%LITERTLM_PATCH%" >> "%PLUGIN_DIR%\.build_sources.windows_x64.txt"

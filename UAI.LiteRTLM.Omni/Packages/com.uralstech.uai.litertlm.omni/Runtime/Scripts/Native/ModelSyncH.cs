@@ -135,55 +135,6 @@ namespace Uralstech.UAI.LiteRTLM.Omni.Native
         public static extern StatusCode litert_lm_model_sync_options_set_full_download_threshold(
             ModelSyncOptionsHandle options, double threshold);
 
-        /// <summary>
-        /// Sets whether to delete the local model upfront before downloading when disk
-        /// space is constrained (default: <see langword="false"/>).
-        /// </summary>
-        /// <param name="options">The options handle to modify.</param>
-        /// <param name="clean">
-        /// <see langword="true"/> to enable in-place cleanup on constrained storage.
-        /// </param>
-        /// <returns>
-        /// <see cref="StatusCode.Ok"/> on success, or <see cref="StatusCode.InvalidArgument"/> if
-        /// <paramref name="options"/> is invalid.
-        /// </returns>
-        [DllImport(Core.Lib, CallingConvention = CallingConvention.Cdecl)]
-        public static extern StatusCode litert_lm_model_sync_options_set_clean(
-            ModelSyncOptionsHandle options, [MarshalAs(UnmanagedType.I1)] bool clean);
-
-        /// <summary>
-        /// Sets whether to verify available disk space before staging downloads
-        /// (default: <see langword="true"/>).
-        /// </summary>
-        /// <param name="options">The options handle to modify.</param>
-        /// <param name="checkDiskSpace">
-        /// <see langword="true"/> to perform pre-flight disk space checks.
-        /// </param>
-        /// <returns>
-        /// <see cref="StatusCode.Ok"/> on success, or <see cref="StatusCode.InvalidArgument"/> if
-        /// <paramref name="options"/> is invalid.
-        /// </returns>
-        [DllImport(Core.Lib, CallingConvention = CallingConvention.Cdecl)]
-        public static extern StatusCode litert_lm_model_sync_options_set_check_disk_space(
-            ModelSyncOptionsHandle options, [MarshalAs(UnmanagedType.I1)] bool checkDiskSpace);
-
-        /// <summary>
-        /// Sets whether <see cref="litert_lm_model_sync_cache_sync"/> falls back to an existing
-        /// cached model when remote fetches fail with <see cref="StatusCode.Unavailable"/> or
-        /// <see cref="StatusCode.DeadlineExceeded"/> (default: <see langword="true"/>).
-        /// </summary>
-        /// <param name="options">The options handle to modify.</param>
-        /// <param name="allowOfflineFallback">
-        /// <see langword="true"/> to allow offline cached fallback.
-        /// </param>
-        /// <returns>
-        /// <see cref="StatusCode.Ok"/> on success, or <see cref="StatusCode.InvalidArgument"/> if
-        /// <paramref name="options"/> is invalid.
-        /// </returns>
-        [DllImport(Core.Lib, CallingConvention = CallingConvention.Cdecl)]
-        public static extern StatusCode litert_lm_model_sync_options_set_allow_offline_fallback(
-            ModelSyncOptionsHandle options, [MarshalAs(UnmanagedType.I1)] bool allowOfflineFallback);
-
         // =============================================================================
         // Sync Plan
         // =============================================================================
@@ -353,10 +304,9 @@ namespace Uralstech.UAI.LiteRTLM.Omni.Native
         /// <paramref name="modelId"/>, differentially updates it, and returns an opaque
         /// <see cref="ModelSyncResultHandle"/> containing the cached model path.
         /// <para>
-        /// If <c>allow_offline_fallback</c> is enabled (the default) and
-        /// <paramref name="remoteFetcher"/> fails with <see cref="StatusCode.Unavailable"/> or
-        /// <see cref="StatusCode.DeadlineExceeded"/>, returns <see cref="StatusCode.Ok"/> with a
-        /// result pointing to the existing cached model path if a cached file with a valid
+        /// If <paramref name="remoteFetcher"/> fails with <see cref="StatusCode.Unavailable"/> or
+        /// <see cref="StatusCode.DeadlineExceeded"/>, returns <see cref="StatusCode.Ok"/> with a result
+        /// pointing to the existing cached model path if a cached file with a valid
         /// LiteRT-LM header already exists on disk.
         /// </para>
         /// </summary>
@@ -385,9 +335,8 @@ namespace Uralstech.UAI.LiteRTLM.Omni.Native
         /// failure (see <c>error_reporter.h</c>). <see cref="StatusCode.InvalidArgument"/> if
         /// <paramref name="cacheDir"/> or <paramref name="modelId"/> is <see langword="null"/> or
         /// empty, or <paramref name="remoteFetcher"/> is <see cref="IntPtr.Zero"/>;
-        /// <see cref="StatusCode.ResourceExhausted"/> if disk space is insufficient (when
-        /// <c>check_disk_space</c> is enabled); otherwise the code of the error that stopped the
-        /// sync.
+        /// <see cref="StatusCode.ResourceExhausted"/> if disk space is insufficient;
+        /// otherwise the code of the error that stopped the sync.
         /// </returns>
         [DllImport(Core.Lib, CallingConvention = CallingConvention.Cdecl)]
         public static extern StatusCode litert_lm_model_sync_cache_sync(

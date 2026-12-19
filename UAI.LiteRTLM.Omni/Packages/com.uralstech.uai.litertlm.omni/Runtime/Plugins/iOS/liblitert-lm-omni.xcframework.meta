@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: fe036c0af1d6a44ecb781f367ee75ae4
+guid: 0f2a8f891584f4a349d965ceae93e152
 PluginImporter:
   externalObjects: {}
   serializedVersion: 3
@@ -21,41 +21,41 @@ PluginImporter:
       enabled: 0
       settings:
         Exclude Android: 1
-        Exclude Editor: 0
+        Exclude Editor: 1
         Exclude Linux64: 1
-        Exclude OSXUniversal: 0
+        Exclude OSXUniversal: 1
         Exclude Win: 1
         Exclude Win64: 1
-        Exclude iOS: 1
+        Exclude iOS: 0
     Editor:
-      enabled: 1
+      enabled: 0
       settings:
-        CPU: ARM64
+        CPU: AnyCPU
         DefaultValueInitialized: true
-        OS: OSX
+        OS: AnyOS
     Linux64:
       enabled: 0
       settings:
         CPU: AnyCPU
     OSXUniversal:
-      enabled: 1
+      enabled: 0
       settings:
-        CPU: ARM64
+        CPU: AnyCPU
     Win:
       enabled: 0
       settings:
-        CPU: x86
+        CPU: None
     Win64:
       enabled: 0
       settings:
         CPU: AnyCPU
     iOS:
-      enabled: 0
+      enabled: 1
       settings:
-        AddToEmbeddedBinaries: false
-        CPU: AnyCPU
+        AddToEmbeddedBinaries: true
+        CPU: ARM64, ARM64Simulator
         CompileFlags: 
-        FrameworkDependencies: 
+        FrameworkDependencies: CoreFoundation;Foundation;Security;UIKit;Metal;
         XcodeProjectType: All
   userData: 
   assetBundleName: 

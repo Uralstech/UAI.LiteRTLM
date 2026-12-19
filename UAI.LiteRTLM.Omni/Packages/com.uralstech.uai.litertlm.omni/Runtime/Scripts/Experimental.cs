@@ -69,6 +69,49 @@ namespace Uralstech.UAI.LiteRTLM.Omni
                 ExperimentalH.litert_lm_experimental_engine_settings_set_enable_debugger(handle, enableDebugger));
         }
 
+        /// <summary>Sets whether the GPU backend uses the IrModel initialization path.</summary>
+        /// <remarks>When unset, the engine uses its default. This setting has no effect on non-GPU backends.</remarks>
+        /// <param name="settings">The engine settings.</param>
+        /// <param name="useIrModel">Whether to use the IrModel path.</param>
+        public static void SetGPUUseIrModel(this EngineSettings settings, bool useIrModel)
+        {
+            if (settings is null)
+                throw new ArgumentNullException(nameof(settings));
+
+            settings.LockedExecute(handle =>
+                ExperimentalH.litert_lm_experimental_engine_settings_set_gpu_use_ir_model(handle, useIrModel));
+        }
+
+        /// <summary>Sets the target size in MiB for GPU head-chunked attention.</summary>
+        /// <remarks>
+        /// Negative values disable it, <c>0</c> autosizes up to 768 MiB based on available GPU
+        /// memory, and positive values set the per-chunk target. This setting is currently
+        /// supported only by the GPU Artisan backend.
+        /// </remarks>
+        /// <param name="settings">The engine settings.</param>
+        /// <param name="headChunkedAttentionMib">Target chunk size in MiB.</param>
+        public static void SetHeadChunkedAttentionMiB(this EngineSettings settings, int headChunkedAttentionMib)
+        {
+            if (settings is null)
+                throw new ArgumentNullException(nameof(settings));
+
+            settings.LockedExecute(handle =>
+                ExperimentalH.litert_lm_experimental_engine_settings_set_head_chunked_attention_mib(
+                    handle, headChunkedAttentionMib));
+        }
+
+        /// <summary>Sets the KV cache quantization type for the engine.</summary>
+        /// <param name="settings">The engine settings.</param>
+        /// <param name="kvCacheType">The KV cache type.</param>
+        public static void SetKvCacheType(this EngineSettings settings, KvCacheType kvCacheType)
+        {
+            if (settings is null)
+                throw new ArgumentNullException(nameof(settings));
+
+            settings.LockedExecute(handle =>
+                ExperimentalH.litert_lm_experimental_engine_settings_set_kv_cache_type(handle, kvCacheType));
+        }
+
         /// <summary>Returns debug info for the session, or <see langword="null"/> if debugging is unsupported or disabled.</summary>
         /// <param name="session">The session to query.</param>
         public static SessionDebugInfo? GetDebugInfo(this Session session)

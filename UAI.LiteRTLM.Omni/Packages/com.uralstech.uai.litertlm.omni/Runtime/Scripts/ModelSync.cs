@@ -85,30 +85,6 @@ namespace Uralstech.UAI.LiteRTLM.Omni
         /// <param name="threshold">Ratio in <c>[0.0, 1.0]</c>.</param>
         public void SetFullDownloadThreshold(double threshold) =>
             LockedExecute(handle => ModelSyncH.litert_lm_model_sync_options_set_full_download_threshold(handle, threshold));
-
-        /// <summary>
-        /// Sets whether to delete the local model upfront before downloading when disk space is constrained
-        /// (default: <see langword="false"/>).
-        /// </summary>
-        /// <param name="clean"><see langword="true"/> to enable in-place cleanup on constrained storage.</param>
-        public void SetClean(bool clean) =>
-            LockedExecute(handle => ModelSyncH.litert_lm_model_sync_options_set_clean(handle, clean));
-
-        /// <summary>
-        /// Sets whether to verify available disk space before staging downloads (default: <see langword="true"/>).
-        /// </summary>
-        /// <param name="checkDiskSpace"><see langword="true"/> to perform pre-flight disk space checks.</param>
-        public void SetCheckDiskSpace(bool checkDiskSpace) =>
-            LockedExecute(handle => ModelSyncH.litert_lm_model_sync_options_set_check_disk_space(handle, checkDiskSpace));
-
-        /// <summary>
-        /// Sets whether <see cref="ModelSync.CacheSync"/> falls back to an existing cached model when
-        /// remote fetches fail with <see cref="StatusCode.Unavailable"/> or <see cref="StatusCode.DeadlineExceeded"/>
-        /// (default: <see langword="true"/>).
-        /// </summary>
-        /// <param name="allowOfflineFallback"><see langword="true"/> to allow offline cached fallback.</param>
-        public void SetAllowOfflineFallback(bool allowOfflineFallback) =>
-            LockedExecute(handle => ModelSyncH.litert_lm_model_sync_options_set_allow_offline_fallback(handle, allowOfflineFallback));
     }
 
     /// <summary>Computed synchronization plan comparing a local model file against a remote source.</summary>

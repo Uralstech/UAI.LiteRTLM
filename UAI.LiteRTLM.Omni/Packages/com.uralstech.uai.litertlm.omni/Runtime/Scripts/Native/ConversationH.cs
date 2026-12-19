@@ -435,7 +435,27 @@ namespace Uralstech.UAI.LiteRTLM.Omni.Native
         public static extern StatusCode litert_lm_conversation_optional_args_set_tool_choice(
             ConversationOptionalArgsHandle optionalArgs,
             [MarshalAs(UnmanagedType.LPUTF8Str)] string? toolChoiceJson);
-            
+
+        /// <summary>Sets whether more messages follow before a response is generated.</summary>
+        /// <remarks>
+        /// If <see langword="true"/>, <see cref="litert_lm_conversation_send_message"/> and
+        /// <see cref="litert_lm_conversation_send_message_stream"/> only prefill the message
+        /// into the KV cache and skip decoding. The send returns a response, or a final stream
+        /// chunk with no text, whose <c>finish_reason</c> is <c>"appended"</c>. Sending a
+        /// subsequent message with this option set to <see langword="false"/> (the default)
+        /// appends it and triggers decoding. This option requires a prompt template that
+        /// supports single-turn rendering (multi-prefill).
+        /// </remarks>
+        /// <param name="optionalArgs">The optional args to modify.</param>
+        /// <param name="hasPendingMessage">Whether to prefill only and skip decoding.</param>
+        /// <returns>
+        /// <see cref="StatusCode.Ok"/> on success, or <see cref="StatusCode.InvalidArgument"/>
+        /// if <paramref name="optionalArgs"/> is invalid.
+        /// </returns>
+        [DllImport(Core.Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern StatusCode litert_lm_conversation_optional_args_set_has_pending_message(
+            ConversationOptionalArgsHandle optionalArgs, [MarshalAs(UnmanagedType.I1)] bool hasPendingMessage);
+
         /// <summary>
         /// Creates a LiteRT LM Conversation.
         /// </summary>
@@ -496,8 +516,12 @@ namespace Uralstech.UAI.LiteRTLM.Omni.Native
         /// </param>
         /// <param name="outResponse">
         /// On success, receives the JSON response, owned by the caller; release with
-        /// <see cref="JsonResponseHandle.Dispose"/>. Set to an invalid handle
-        /// (<see cref="LiteRTHandle.IsInvalid"/>) on failure.
+        /// <see cref="JsonResponseHandle.Dispose"/>. Besides the message, the response
+        /// holds why the turn ended as <c>finish_reason</c> and its executor stats as
+        /// <c>executor_stats</c> (null if it has none), the values that
+        /// <see cref="litert_lm_stream_chunk_get_finish_reason"/> and
+        /// <see cref="litert_lm_stream_chunk_get_executor_stats_json"/> describe.
+        /// Set to an invalid handle (<see cref="LiteRTHandle.IsInvalid"/>) on failure.
         /// </param>
         /// <returns>
         /// <see cref="StatusCode.Ok"/> on success, or another <see cref="StatusCode"/> on failure.
@@ -540,6 +564,13 @@ namespace Uralstech.UAI.LiteRTLM.Omni.Native
         /// This is a non-blocking call that will invoke the callback from a background thread
         /// for each chunk (see the threading model documentation in <see cref="EngineH"/>).
         /// </summary>
+        /// <remarks>
+        /// Each non-final chunk carries a message JSON as its text. The final chunk has
+        /// no text: if the turn failed, <see cref="EngineH.litert_lm_stream_chunk_get_error"/> returns the
+        /// error; otherwise <see cref="litert_lm_stream_chunk_get_finish_reason"/> and
+        /// <see cref="litert_lm_stream_chunk_get_executor_stats_json"/> return why the turn ended
+        /// and its executor stats.
+        /// </remarks>
         /// <param name="conversation">The conversation to use.</param>
         /// <param name="messageJson">A JSON string representing the message to send.</param>
         /// <param name="extraContext">A JSON string representing the extra context to use.</param>
@@ -561,6 +592,55 @@ namespace Uralstech.UAI.LiteRTLM.Omni.Native
             ConversationHandle conversation, [MarshalAs(UnmanagedType.LPUTF8Str)] string messageJson,
             [MarshalAs(UnmanagedType.LPUTF8Str)] string? extraContext, ConversationOptionalArgsHandle optionalArgs,
             IntPtr /*EngineH.StreamCallback*/ callback, IntPtr callbackData);
+
+        /// <summary>Gets why the turn of a final stream chunk ended.</summary>
+        /// <remarks>
+        /// <list type="bullet">
+        /// <item><description><c>"stop"</c>: the model finished its response, or it reached the maximum output token count set by <see cref="litert_lm_conversation_optional_args_set_max_output_tokens"/> or <see cref="EngineH.litert_lm_session_config_set_max_output_tokens"/>.</description></item>
+        /// <item><description><c>"max_tokens"</c>: the conversation filled the engine's context window set by <see cref="EngineH.litert_lm_engine_settings_set_max_num_tokens"/>.</description></item>
+        /// <item><description><c>"appended"</c>: the message was prefilled into the KV cache without decoding, as configured by <see cref="litert_lm_conversation_optional_args_set_has_pending_message"/>.</description></item>
+        /// </list>
+        /// More values may be added; treat unknown values as the end of the turn. Only final
+        /// chunks that end a turn have a finish reason. Final chunks that carry an error may
+        /// have one in a later version (for example, for a cancelled turn).
+        /// </remarks>
+        /// <param name="chunk">The stream chunk.</param>
+        /// <param name="outFinishReason">
+        /// On success, receives the finish reason, or <see cref="IntPtr.Zero"/> if the chunk
+        /// has none. The string is owned by the chunk and is valid only while the chunk is
+        /// valid. Set to <see cref="IntPtr.Zero"/> on failure.
+        /// </param>
+        /// <returns>
+        /// <see cref="StatusCode.Ok"/> on success, including when the chunk has no finish
+        /// reason, or another <see cref="StatusCode"/> on failure. Returns
+        /// <see cref="StatusCode.InvalidArgument"/> if <paramref name="chunk"/> is invalid.
+        /// </returns>
+        [DllImport(Core.Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern StatusCode litert_lm_stream_chunk_get_finish_reason(
+            StreamChunkHandle chunk, out IntPtr outFinishReason);
+
+        /// <summary>Gets the executor stats JSON for the turn that a final stream chunk ended.</summary>
+        /// <remarks>
+        /// The JSON contains <c>module_name</c>, <c>metrics</c>, <c>latencies_us</c> and
+        /// <c>substats</c>. Metric and latency names depend on the executor and may change;
+        /// ignore names you do not recognize. Only final chunks that end a turn have executor
+        /// stats, and only when the executor reports them. Final chunks that carry an error may
+        /// have stats in a later version (for example, for a cancelled turn).
+        /// </remarks>
+        /// <param name="chunk">The stream chunk.</param>
+        /// <param name="outExecutorStatsJson">
+        /// On success, receives the executor stats, or <see cref="IntPtr.Zero"/> if the chunk
+        /// has none. The string is owned by the chunk and is valid only while the chunk is
+        /// valid. Set to <see cref="IntPtr.Zero"/> on failure.
+        /// </param>
+        /// <returns>
+        /// <see cref="StatusCode.Ok"/> on success, including when the chunk has no executor
+        /// stats, or another <see cref="StatusCode"/> on failure. Returns
+        /// <see cref="StatusCode.InvalidArgument"/> if <paramref name="chunk"/> is invalid.
+        /// </returns>
+        [DllImport(Core.Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern StatusCode litert_lm_stream_chunk_get_executor_stats_json(
+            StreamChunkHandle chunk, out IntPtr outExecutorStatsJson);
 
         /// <summary>
         /// Renders the message into a string according to the template.

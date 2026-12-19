@@ -276,10 +276,13 @@ namespace Uralstech.UAI.LiteRTLM.Omni
     {
         /// <summary>Creates LiteRT LM Engine Settings from a model file path.</summary>
         /// <param name="modelPath">The path to the model file.</param>
-        /// <param name="backend">The main backend to use (e.g., "cpu", "gpu", "npu").</param>
+        /// <param name="backend">
+        /// The backend to use (e.g., "cpu", "gpu"), or <see langword="null"/> or "" to
+        /// let the engine choose its default: CPU, or GPU on Web.
+        /// </param>
         /// <param name="visionBackend">The vision backend to use, or <see langword="null"/> if not set.</param>
         /// <param name="audioBackend">The audio backend to use, or <see langword="null"/> if not set.</param>
-        public EngineSettings(string modelPath, string backend, string? visionBackend = null, string? audioBackend = null)
+        public EngineSettings(string modelPath, string? backend, string? visionBackend = null, string? audioBackend = null)
         {
             LiteRTLMException.Check(EngineH.litert_lm_engine_settings_create(
                 modelPath, backend, visionBackend, audioBackend, out EngineSettingsHandle handle));
@@ -291,10 +294,13 @@ namespace Uralstech.UAI.LiteRTLM.Omni
         /// The engine takes ownership of <paramref name="fileDescriptor"/> and closes it when done.
         /// </summary>
         /// <param name="fileDescriptor">The file descriptor of the model.</param>
-        /// <param name="backend">The main backend to use (e.g., "cpu", "gpu", "npu").</param>
+        /// <param name="backend">
+        /// The backend to use (e.g., "cpu", "gpu"), or <see langword="null"/> or "" to
+        /// let the engine choose its default: CPU, or GPU on Web.
+        /// </param>
         /// <param name="visionBackend">The vision backend to use, or <see langword="null"/> if not set.</param>
         /// <param name="audioBackend">The audio backend to use, or <see langword="null"/> if not set.</param>
-        public EngineSettings(int fileDescriptor, string backend, string? visionBackend = null, string? audioBackend = null)
+        public EngineSettings(int fileDescriptor, string? backend, string? visionBackend = null, string? audioBackend = null)
         {
             LiteRTLMException.Check(EngineH.litert_lm_engine_settings_create_from_raw_file_descriptor(
                 fileDescriptor, backend, visionBackend, audioBackend, out EngineSettingsHandle handle));
@@ -872,6 +878,11 @@ namespace Uralstech.UAI.LiteRTLM.Omni
         public double GetTotalInitTime() =>
             LockedExecute(handle => (EngineH.litert_lm_benchmark_info_get_total_init_time_in_second(handle, out double seconds), seconds));
 
+        /// <summary>Returns the elapsed time from engine initialization to the first decode step, in seconds.</summary>
+        /// <remarks>This uses one monotonic clock and is meaningful for back-to-back cold-start runs on a freshly created engine. Returns <c>0</c> if the time was not recorded.</remarks>
+        public double GetInitToFirstTokenTime() =>
+            LockedExecute(handle => (EngineH.litert_lm_benchmark_info_get_init_to_first_token_time_in_second(handle, out double seconds), seconds));
+
         /// <summary>Returns all prefill turns.</summary>
         public Turn[] GetPrefillTurns() =>
             LockedExecute(handle =>
@@ -953,6 +964,23 @@ namespace Uralstech.UAI.LiteRTLM.Omni
         public string? GetError() =>
             LockedExecute(handle => (EngineH.litert_lm_stream_chunk_get_error(handle, out IntPtr textPtr),
                 textPtr != IntPtr.Zero ? Marshal.PtrToStringUTF8(textPtr) : null));
+
+        /// <summary>Gets the status code associated with this chunk.</summary>
+        /// <remarks>The status is <see cref="StatusCode.Ok"/> when the chunk carries no error.</remarks>
+        public StatusCode GetStatusCode() =>
+            LockedExecute(handle => (EngineH.litert_lm_stream_chunk_get_status_code(handle, out StatusCode status), status));
+
+        /// <summary>Gets why the turn ended, or <see langword="null"/> if this chunk has no finish reason.</summary>
+        /// <remarks>Only final chunks that end a turn have a finish reason. Treat unknown values as the end of the turn.</remarks>
+        public string? GetFinishReason() =>
+            LockedExecute(handle => (ConversationH.litert_lm_stream_chunk_get_finish_reason(handle, out IntPtr reasonPtr),
+                reasonPtr != IntPtr.Zero ? Marshal.PtrToStringUTF8(reasonPtr) : null));
+
+        /// <summary>Gets the executor stats JSON for the turn, or <see langword="null"/> if none were reported.</summary>
+        /// <remarks>Only final chunks that end a turn may contain executor stats.</remarks>
+        public string? GetExecutorStatsJson() =>
+            LockedExecute(handle => (ConversationH.litert_lm_stream_chunk_get_executor_stats_json(handle, out IntPtr statsPtr),
+                statsPtr != IntPtr.Zero ? Marshal.PtrToStringUTF8(statsPtr) : null));
     }
 
     /// <summary>Result of tokenizing a string with <see cref="Engine.Tokenize"/>.</summary>

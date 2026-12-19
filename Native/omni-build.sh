@@ -12,7 +12,7 @@ PREBUILTS_DIR="./prebuilt"
 CLEANUP_FILES=""
 trap 'for file in ${CLEANUP_FILES}; do rm -rf "${file}"; done' EXIT
 
-PREBUILT_LIBS_COMMON="libGemmaModelConstraintProvider"
+PREBUILT_LIBS_COMMON=""
 
 build() {
     local config="$1"
@@ -76,31 +76,29 @@ create_xcframework_ios() {
     local name="$4"
     shift 4
 
-    lib_dylib="${lib_name}.dylib"
-
     local temp_dir="$(mktemp -d)" || return 1
     CLEANUP_FILES="${CLEANUP_FILES} ${temp_dir}"
 
     local frameworks=""
     for arch in ${archs}; do
 
-        local framework_name="${lib_dylib}.framework"
+        local framework_name="${lib_name}.framework"
         local framework_path="${temp_dir}/${arch}/${framework_name}"
 
         mkdir -p "${framework_path}"
-        local framework_lib_path="${framework_path}/${lib_dylib}"
+        local framework_lib_path="${framework_path}/${lib_name}"
 
-        force_copy_file "${src_dir}/ios_${arch}/${lib_dylib}" "${framework_lib_path}"
+        force_copy_file "${src_dir}/ios_${arch}/${lib_name}.dylib"          "${framework_lib_path}"
         
         if [[ "${name}" == "full_name" ]]; then
-            install_name_tool -id "@rpath/${lib_dylib}.framework/${lib_dylib}"  "${framework_lib_path}" || return 1
+            install_name_tool -id "@rpath/${framework_name}/${lib_name}"    "${framework_lib_path}" || return 1
         else
-            install_name_tool -id "@rpath/${lib_dylib}"                         "${framework_lib_path}" || return 1
+            install_name_tool -id "@rpath/${lib_name}"                      "${framework_lib_path}" || return 1
         fi
 
         for dependency in $@; do
 
-            install_name_tool -add_rpath "@executable_path/Frameworks/${dependency}.dylib.framework" "${framework_lib_path}" || return 1
+            install_name_tool -add_rpath "@executable_path/Frameworks/${dependency}.framework" "${framework_lib_path}" || return 1
         done
 
         cat <<EOF > "${framework_path}/Info.plist"
@@ -109,7 +107,7 @@ create_xcframework_ios() {
 <plist version="1.0">
 <dict>
     <key>CFBundleName</key>
-    <string>${lib_dylib}</string>
+    <string>${lib_name}</string>
     <key>CFBundleIdentifier</key>
     <string>com.uralstech.uai.litertlm.omni.native.ios.${lib_name}</string>
     <key>CFBundleVersion</key>
@@ -117,7 +115,7 @@ create_xcframework_ios() {
     <key>CFBundleShortVersionString</key>
     <string>1.0.0</string>
     <key>CFBundleExecutable</key>
-    <string>${lib_dylib}</string>
+    <string>${lib_name}</string>
     <key>CFBundlePackageType</key>
     <string>FMWK</string>
     <key>MinimumOSVersion</key>
@@ -131,9 +129,9 @@ EOF
 
     local dst
     if [[ "${name}" == "full_name" ]]; then
-        dst="${PLUGIN_DIR}/iOS/${lib_dylib}.xcframework"
+        dst="${PLUGIN_DIR}/iOS/${lib_name}.xcframework"
     else
-        dst="${PLUGIN_DIR}/iOS/Deps~/${lib_dylib}.xcframework"
+        dst="${PLUGIN_DIR}/iOS/Deps~/${lib_name}.xcframework"
     fi
 
     rm -rf "${dst}"

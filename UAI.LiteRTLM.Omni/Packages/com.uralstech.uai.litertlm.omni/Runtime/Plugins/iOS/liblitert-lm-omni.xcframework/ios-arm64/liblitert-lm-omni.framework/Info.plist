@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleName</key>
-    <string>liblitert-lm-omni.dylib</string>
+    <string>liblitert-lm-omni</string>
     <key>CFBundleIdentifier</key>
     <string>com.uralstech.uai.litertlm.omni.native.ios.liblitert-lm-omni</string>
     <key>CFBundleVersion</key>
@@ -11,7 +11,7 @@
     <key>CFBundleShortVersionString</key>
     <string>1.0.0</string>
     <key>CFBundleExecutable</key>
-    <string>liblitert-lm-omni.dylib</string>
+    <string>liblitert-lm-omni</string>
     <key>CFBundlePackageType</key>
     <string>FMWK</string>
     <key>MinimumOSVersion</key>

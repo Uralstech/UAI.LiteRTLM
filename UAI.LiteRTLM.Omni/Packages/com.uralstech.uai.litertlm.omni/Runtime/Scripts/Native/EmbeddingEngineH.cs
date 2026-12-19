@@ -28,7 +28,10 @@ namespace Uralstech.UAI.LiteRTLM.Omni.Native
         /// Creates LiteRT LM Embedding Engine Settings.
         /// </summary>
         /// <param name="modelPath">The path to the model file.</param>
-        /// <param name="backendStr">The backend to use (e.g., "cpu", "gpu", "npu").</param>
+        /// <param name="backendStr">
+        /// The backend to use (e.g., "cpu", "gpu", "npu"), or <see langword="null"/> or
+        /// "" to let the engine choose its default: CPU, or GPU on Web.
+        /// </param>
         /// <param name="visionBackendStr">The vision backend to use, or <see langword="null"/> if not set.</param>
         /// <param name="audioBackendStr">The audio backend to use, or <see langword="null"/> if not set.</param>
         /// <param name="outSettings">
@@ -38,15 +41,14 @@ namespace Uralstech.UAI.LiteRTLM.Omni.Native
         /// </param>
         /// <returns>
         /// <see cref="StatusCode.Ok"/> on success, or another <see cref="StatusCode"/> on failure.
-        /// <see cref="StatusCode.InvalidArgument"/> if <paramref name="modelPath"/> or
-        /// <paramref name="backendStr"/> is <see langword="null"/>, or a backend string is not
-        /// recognized; otherwise the code of the error that prevented the settings from being
-        /// created (e.g. the model file could not be opened).
+        /// <see cref="StatusCode.InvalidArgument"/> if <paramref name="modelPath"/> is <see langword="null"/>,
+        /// or a backend string is not recognized; otherwise the code of the error that prevented
+        /// the settings from being created (e.g. the model file could not be opened).
         /// </returns>
         [DllImport(Core.Lib, CallingConvention = CallingConvention.Cdecl)]
         public static extern StatusCode litert_lm_embedding_engine_settings_create(
             [MarshalAs(UnmanagedType.LPUTF8Str)] string modelPath,
-            [MarshalAs(UnmanagedType.LPUTF8Str)] string backendStr,
+            [MarshalAs(UnmanagedType.LPUTF8Str)] string? backendStr,
             [MarshalAs(UnmanagedType.LPUTF8Str)] string? visionBackendStr,
             [MarshalAs(UnmanagedType.LPUTF8Str)] string? audioBackendStr,
             out EmbeddingEngineSettingsHandle outSettings);
@@ -194,6 +196,26 @@ namespace Uralstech.UAI.LiteRTLM.Omni.Native
         public static extern StatusCode litert_lm_embedding_engine_settings_set_vision_tokens_per_image(
             EmbeddingEngineSettingsHandle settings, int visionTokensPerImage);
 
+        /// <summary>Sets the smallest vision encoder signature to load, in vision tokens per image.</summary>
+        /// <remarks>
+        /// Vision signatures smaller than this value are not loaded, which saves memory. When
+        /// unset, NPU and Web load a single vision signature matching the vision tokens per
+        /// image, while CPU and GPU load every signature up to it. Pass <c>0</c> to load every
+        /// signature up to the vision tokens per image.
+        /// </remarks>
+        /// <param name="settings">The embedding engine settings.</param>
+        /// <param name="minVisionTokensPerImage">
+        /// The minimum vision tokens per image. Engine creation fails if it exceeds the vision
+        /// tokens per image. A negative value unsets the option and restores the engine default.
+        /// </param>
+        /// <returns>
+        /// <see cref="StatusCode.Ok"/> on success, or <see cref="StatusCode.InvalidArgument"/>
+        /// if <paramref name="settings"/> is invalid.
+        /// </returns>
+        [DllImport(Core.Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern StatusCode litert_lm_embedding_engine_settings_set_min_vision_tokens_per_image(
+            EmbeddingEngineSettingsHandle settings, int minVisionTokensPerImage);
+
         /// <summary>
         /// Sets the activation data type for the embedding engine settings.
         /// </summary>
@@ -207,6 +229,23 @@ namespace Uralstech.UAI.LiteRTLM.Omni.Native
         [DllImport(Core.Lib, CallingConvention = CallingConvention.Cdecl)]
         public static extern StatusCode litert_lm_embedding_engine_settings_set_activation_data_type(
             EmbeddingEngineSettingsHandle settings, ActivationDataType activationDataType);
+
+#if UAI_LITERTLM_DOTNET || UNITY_IOS || UNITY_EDITOR_OSX || UNITY_STANDALONE_OSX
+        /// <summary>Sets the compute unit preferred by the Apple CoreAI runtime for the NPU backend.</summary>
+        /// <remarks>
+        /// Applies to the main, vision and audio executors. If unset, the Neural Engine is
+        /// preferred.
+        /// </remarks>
+        /// <param name="settings">The embedding engine settings.</param>
+        /// <param name="computeUnit">One of <c>"auto"</c>, <c>"cpu"</c>, <c>"gpu"</c> or <c>"neural_engine"</c>, case-insensitive.</param>
+        /// <returns>
+        /// <see cref="StatusCode.Ok"/> on success, or <see cref="StatusCode.InvalidArgument"/>
+        /// if <paramref name="settings"/> or <paramref name="computeUnit"/> is invalid.
+        /// </returns>
+        [DllImport(Core.Lib, CallingConvention = CallingConvention.Cdecl)]
+        public static extern StatusCode litert_lm_embedding_engine_settings_set_apple_coreai_compute_unit(
+            EmbeddingEngineSettingsHandle settings, [MarshalAs(UnmanagedType.LPUTF8Str)] string computeUnit);
+#endif
 
         /// <summary>
         /// Creates LiteRT LM Embedding Options with default values (<c>normalize = true</c>,

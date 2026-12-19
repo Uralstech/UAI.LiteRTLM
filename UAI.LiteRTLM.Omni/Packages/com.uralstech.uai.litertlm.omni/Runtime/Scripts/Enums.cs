@@ -54,7 +54,7 @@ namespace Uralstech.UAI.LiteRTLM.Omni
 
     /// <remarks>Represents the type of sampler.</remarks>
     public enum SamplerType : int
-    { 
+    {
         /// <summary>
         /// Default fallback/unspecified: uses the model metadata's default sampler
         /// parameters when present, or greedy decoding otherwise.
@@ -194,7 +194,7 @@ namespace Uralstech.UAI.LiteRTLM.Omni
         Llm         = 1,
         Embedding   = 2,
     }
-    
+
     /// <summary>Text-to-speech models supported by Omni.</summary>
     public enum OmniTtsModelType : int
     {
@@ -229,5 +229,27 @@ namespace Uralstech.UAI.LiteRTLM.Omni
         public const string CPU = "cpu";
         public const string GPU = "gpu";
         public const string NPU = "npu";
+    }
+
+    /// <summary>(EXPERIMENTAL API) The type of a decision answer, which is the type of its question.</summary>
+    /// <remarks>New values may be added in later versions; callers must handle unknown values.</remarks>
+    public enum DecisionAnswerType : int
+    {
+        Noul    = 0,
+        Choice  = 1,
+        Score   = 2,
+    }
+
+    /// <summary>(EXPERIMENTAL API) KV cache quantization type for inference.</summary>
+    public enum KvCacheType : int
+    {
+        /// <summary>Uses the model/backend default KV cache representation.</summary>
+        Default = 0,
+
+        /// <summary>
+        /// Uses dynamic INT8 KV cache quantization on global attention layers for
+        /// supported Artisan GPU models when static range quantization is not used.
+        /// </summary>
+        Int8    = 1,
     }
 }
