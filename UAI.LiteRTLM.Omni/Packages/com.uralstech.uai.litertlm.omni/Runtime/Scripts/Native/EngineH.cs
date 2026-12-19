@@ -85,7 +85,7 @@ namespace Uralstech.UAI.LiteRTLM.Omni.Native
     public static class EngineH
     {
         public const int LiteRTLMTargetVersionMajor = 1;
-        public const int LiteRTLMTargetVersionMinor = 3;
+        public const int LiteRTLMTargetVersionMinor = 2;
         public const int LiteRTLMTargetVersionPatch = 0;
 
         /// <summary>
