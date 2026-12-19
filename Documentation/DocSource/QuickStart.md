@@ -17,9 +17,6 @@ to the LiteRT-LM submodule's working tree during execution. These patches are re
 binaries for additional platforms and include them in your project's `Plugins` directory, and UAI.LiteRTLM should use them as-is
 for that platform. Build script contributions are always welcome!
 
-LiteRT-LM v0.21.0 added support for arm64 Windows. I have built and linked the binaries in the Unity and NuGet packages the same as
-for x64 Windows, but I have not tested it myself.
-
 ### API
 
 The package API is roughly split into two parts: the [low-level](~/api/Uralstech.UAI.LiteRTLM.Native.yml) API and the [high-level](~/api/Uralstech.UAI.LiteRTLM.yml) API.
@@ -46,20 +43,17 @@ Technically, all native functions can fail, so every operation *can* throw a `Li
 
 ### Compatibility Table
 
-| UAI.LiteRTLM     | LiteRT-LM                      | Included Platforms                                                                    | Included Accelerators                                                     |
-| ---------------- | ------------------------------ | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| 3.1.0            | v0.21.0 (`a38b996`)            | Android (arm64)<br/>macOS (arm64)<br/>iOS (arm64, sim_arm64)<br/>Windows (x64, arm64) | CPU<br/>OpenCL/GL (Android)<br/>Metal (macOS, iOS)<br/>WebGPU (Windows)   |
-| 3.0.0            | v0.20.2 (`5a1cfa1`)            | Android (arm64)<br/>macOS (arm64)<br/>iOS (arm64, sim_arm64)<br/>Windows (x64)        | CPU<br/>OpenCL/GL (Android)<br/>Metal (macOS, iOS)<br/>WebGPU (Windows)   |
+| UAI.LiteRTLM     | LiteRT-LM                      | Included Platforms                                                                |
+| ---------------- | ------------------------------ | --------------------------------------------------------------------------------- |
+| 3.1.0            | v0.21.0 (`a38b996`)            | All platforms supported by LiteRT-LM                                              |
+| 3.0.0            | v0.20.2 (`5a1cfa1`)            | macOS (arm64)<br/>Windows (x64)<br/>Android (arm64)<br/>iOS (arm64, sim_arm64)    |
+
+#### Binary Notes
+
+- Android (x86_64), Windows (arm64), and Linux (arm64) have not been tested but are handled the same way as their other architecture's binaries.
+- macOS uses Metal GPU acceleration instead of LiteRT-LM's WebGPU default.
 
 #### LiteRT-LM Notes
-
-# [v0.21.0](#tab/litert-lm-notes-v0210)
-
-There are no patches for this release.
-
-This package version does not contain Linux binaries. You can build your own or use these untested ones,
-built from [GitHub actions](https://github.com/Uralstech/UAI.LiteRTLM/actions/workflows/build-artifacts.yml):
-- [v0.21.0 (`a38b996`), x64+WebGPU](https://github.com/Uralstech/UAI.LiteRTLM/actions/runs/50211422671/artifacts/17189439474)
 
 # [v0.20.2](#tab/litert-lm-notes-v0202)
 
