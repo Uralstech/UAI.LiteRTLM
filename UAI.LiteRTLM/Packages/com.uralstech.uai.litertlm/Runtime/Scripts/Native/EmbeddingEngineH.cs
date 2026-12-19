@@ -229,7 +229,8 @@ namespace Uralstech.UAI.LiteRTLM.Native
         [DllImport(Core.Lib, CallingConvention = CallingConvention.Cdecl)]
         public static extern StatusCode litert_lm_embedding_engine_settings_set_activation_data_type(
             EmbeddingEngineSettingsHandle settings, ActivationDataType activationDataType);
-
+        
+#if UNITY_IOS || UNITY_EDITOR_OSX || UNITY_STANDALONE_OSX
         /// <summary>Sets the compute unit preferred by the Apple CoreAI runtime for the NPU backend.</summary>
         /// <remarks>
         /// Applies to the main, vision and audio executors. If unset, the Neural Engine is
@@ -244,7 +245,8 @@ namespace Uralstech.UAI.LiteRTLM.Native
         [DllImport(Core.Lib, CallingConvention = CallingConvention.Cdecl)]
         public static extern StatusCode litert_lm_embedding_engine_settings_set_apple_coreai_compute_unit(
             EmbeddingEngineSettingsHandle settings, [MarshalAs(UnmanagedType.LPUTF8Str)] string computeUnit);
-
+#endif
+        
         /// <summary>
         /// Creates LiteRT LM Embedding Options with default values (<c>normalize = true</c>,
         /// <c>insert_special_tokens = true</c>).

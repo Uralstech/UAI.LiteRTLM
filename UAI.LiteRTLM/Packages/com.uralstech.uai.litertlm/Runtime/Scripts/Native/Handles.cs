@@ -619,4 +619,93 @@ namespace Uralstech.UAI.LiteRTLM.Native
     }
     
     #endregion
+    
+    #region DecisionEngineH
+    
+    public sealed class DecisionEngineHandle : LiteRTHandle
+    {
+        public static DecisionEngineHandle Null => new(ownsHandle: false);
+
+        /// <summary>The engine which owns this decision engine, if created from an existing engine.</summary>
+        public new EngineHandle? OwnerHandle => (EngineHandle?)base.OwnerHandle;
+
+        private DecisionEngineHandle(bool ownsHandle) : base(ownsHandle) { }
+        public DecisionEngineHandle() : this(ownsHandle: true) { }
+
+        /// <summary>
+        /// Attaches the parent <see cref="EngineHandle"/> to this decision engine so the engine cannot
+        /// be destroyed before this decision engine is released.
+        /// </summary>
+        /// <remarks>
+        /// Call ONCE immediately after
+        /// <see cref="DecisionEngineH.litert_lm_experimental_decision_engine_create_from_engine"/> succeeds.
+        /// </remarks>
+        /// <param name="ownerHandle">The engine handle that owns this decision engine.</param>
+        public void DangerousAttachOwner(EngineHandle ownerHandle) =>
+            base.DangerousAttachOwner(ownerHandle);
+
+        protected override bool ReleaseLiteRTHandle()
+        {
+            DecisionEngineH.litert_lm_experimental_decision_engine_delete(handle);
+            return true;
+        }
+    }
+
+    public sealed class DecisionQuestionHandle : LiteRTHandle
+    {
+        public static DecisionQuestionHandle Null => new(ownsHandle: false);
+
+        private DecisionQuestionHandle(bool ownsHandle) : base(ownsHandle) { }
+        public DecisionQuestionHandle() : this(ownsHandle: true) { }
+
+        protected override bool ReleaseLiteRTHandle()
+        {
+            DecisionEngineH.litert_lm_experimental_decision_question_delete(handle);
+            return true;
+        }
+    }
+
+    public sealed class DecisionOptionHandle : LiteRTHandle
+    {
+        public static DecisionOptionHandle Null => new(ownsHandle: false);
+
+        private DecisionOptionHandle(bool ownsHandle) : base(ownsHandle) { }
+        public DecisionOptionHandle() : this(ownsHandle: true) { }
+
+        protected override bool ReleaseLiteRTHandle()
+        {
+            DecisionEngineH.litert_lm_experimental_decision_option_delete(handle);
+            return true;
+        }
+    }
+
+    public sealed class DecisionRequestHandle : LiteRTHandle
+    {
+        public static DecisionRequestHandle Null => new(ownsHandle: false);
+
+        private DecisionRequestHandle(bool ownsHandle) : base(ownsHandle) { }
+        public DecisionRequestHandle() : this(ownsHandle: true) { }
+
+        protected override bool ReleaseLiteRTHandle()
+        {
+            DecisionEngineH.litert_lm_experimental_decision_request_delete(handle);
+            return true;
+        }
+    }
+
+    public sealed class DecisionResponseHandle : LiteRTHandle
+    {
+        public static DecisionResponseHandle Null => new(ownsHandle: false);
+
+        private DecisionResponseHandle(bool ownsHandle) : base(ownsHandle) { }
+        public DecisionResponseHandle() : this(ownsHandle: true) { }
+
+        protected override bool ReleaseLiteRTHandle()
+        {
+            DecisionEngineH.litert_lm_experimental_decision_response_delete(handle);
+            return true;
+        }
+    }
+    
+    #endregion
 }

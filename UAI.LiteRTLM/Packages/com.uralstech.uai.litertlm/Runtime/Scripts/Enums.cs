@@ -201,6 +201,15 @@ namespace Uralstech.UAI.LiteRTLM
         public const string GPU = "gpu";
         public const string NPU = "npu";
     }
+    
+    /// <summary>(EXPERIMENTAL API) The type of a decision answer, which is the type of its question.</summary>
+    /// <remarks>New values may be added in later versions; callers must handle unknown values.</remarks>
+    public enum DecisionAnswerType : int
+    {
+        Noul    = 0,
+        Choice  = 1,
+        Score   = 2,
+    }
 
     /// <summary>(EXPERIMENTAL API) KV cache quantization type for inference.</summary>
     public enum KvCacheType : int
