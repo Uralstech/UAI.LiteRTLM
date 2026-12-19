@@ -93,12 +93,20 @@ namespace Uralstech.UAI.LiteRTLM
         public void SetMinVisionTokensPerImage(int minVisionTokensPerImage) =>
             LockedExecute(handle => EmbeddingEngineH.litert_lm_embedding_engine_settings_set_min_vision_tokens_per_image(handle, minVisionTokensPerImage));
 
-#if UNITY_IOS || UNITY_EDITOR_OSX || UNITY_STANDALONE_OSX
+#if UAI_LITERTLM_DOTNET || UNITY_IOS || UNITY_EDITOR_OSX || UNITY_STANDALONE_OSX
         /// <summary>Sets the compute unit preferred by Apple CoreAI for the NPU backend.</summary>
         /// <remarks>Applies to the main, vision, and audio executors. If unset, the Neural Engine is preferred.</remarks>
         /// <param name="computeUnit">One of <c>"auto"</c>, <c>"cpu"</c>, <c>"gpu"</c> or <c>"neural_engine"</c>, case-insensitive.</param>
-        public void SetAppleCoreAIComputeUnit(string computeUnit) =>
-            LockedExecute(handle => EmbeddingEngineH.litert_lm_embedding_engine_settings_set_apple_coreai_compute_unit(handle, computeUnit));
+        public void SetAppleCoreAIComputeUnit(string computeUnit)
+        {
+#if UAI_LITERTLM_DOTNET
+            if (!OperatingSystem.IsIOS() && !OperatingSystem.IsMacOS())
+                throw new PlatformNotSupportedException("This platform does not support Apple CoreAI.");
+#endif
+            
+            LockedExecute(handle =>
+                EmbeddingEngineH.litert_lm_embedding_engine_settings_set_apple_coreai_compute_unit(handle, computeUnit));
+        }
 #endif
 
         /// <summary>Sets the activation data type.</summary>

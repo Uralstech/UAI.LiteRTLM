@@ -230,7 +230,7 @@ namespace Uralstech.UAI.LiteRTLM.Native
         public static extern StatusCode litert_lm_embedding_engine_settings_set_activation_data_type(
             EmbeddingEngineSettingsHandle settings, ActivationDataType activationDataType);
         
-#if UNITY_IOS || UNITY_EDITOR_OSX || UNITY_STANDALONE_OSX
+#if UAI_LITERTLM_DOTNET || UNITY_IOS || UNITY_EDITOR_OSX || UNITY_STANDALONE_OSX
         /// <summary>Sets the compute unit preferred by the Apple CoreAI runtime for the NPU backend.</summary>
         /// <remarks>
         /// Applies to the main, vision and audio executors. If unset, the Neural Engine is
