@@ -76,7 +76,7 @@ call :force_copy_file "%WIN_LIBS_SRC%\dxcompiler.dll" "%WIN_LIBS_DST%\dxcompiler
 call bazelisk                               ^
     --output_base="%BAZEL_OUT%"             ^
     build --config="windows_%ARCH%"         ^
-    s//python/litert_lm:copy_dxil_dll
+    //python/litert_lm:copy_dxil_dll
 
 if errorlevel 1 exit /b 1
 
@@ -98,11 +98,11 @@ if not "%LITERTLM_PATCH%"=="" git apply "%LITERTLM_PATCH%"
 :: Note: Unity needs to load the webgpu_dawn on startup or litert-lm-omni.dll
 :: will crash the entire process when trying to load it.
 
-call :build windows_x86_64
+call :build windows_x86_64 "--cxxopt=/utf-8"
 
 if errorlevel 1 exit /b 1
 
-call :copy_common_libs "litert-lm" windows x86_64 dll Windows "webgpu_dawn"
+call :copy_common_libs "litert-lm-omni" windows x86_64 dll Windows "webgpu_dawn"
 call :copy_windows_libs x86_64
 
 echo LITERT_LM_REV = "%HEAD_COMMIT%" > "%PLUGIN_DIR%\.build_sources.windows_x64.txt"

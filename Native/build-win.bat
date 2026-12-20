@@ -76,7 +76,7 @@ call :force_copy_file "%WIN_LIBS_SRC%\dxcompiler.dll" "%WIN_LIBS_DST%\dxcompiler
 call bazelisk                               ^
     --output_base="%BAZEL_OUT%"             ^
     build --config="windows_%ARCH%"         ^
-    s//python/litert_lm:copy_dxil_dll
+    //python/litert_lm:copy_dxil_dll
 
 if errorlevel 1 exit /b 1
 
