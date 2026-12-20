@@ -13,6 +13,11 @@ on:
           - linux-x64
           - linux-arm64
         default: all
+      litertlm_version:
+        description: 'Target LiteRT-LM version being built'
+        required: false
+        type: string
+        default: ''
 
 concurrency:
   group: build-artifacts
@@ -295,3 +300,34 @@ jobs:
         path: bin/
         include-hidden-files: true
         if-no-files-found: error
+
+  release:
+    needs: [build-apple-android, build-windows, build-linux-x64, build-linux-arm64]
+    if: success() && inputs.litertlm_version != ''
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download artifacts
+        uses: actions/download-artifact@v8
+        with:
+          path: bin
+          merge-multiple: true
+          skip-decompress: true
+      
+      - name: Upload ZIPs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }} # auto generated token
+          GH_REPO: ${{ github.repository }}
+          LITERTLM_VERSION: ${{ inputs.litertlm_version }}
+        run: |
+          TAG="${LITERTLM_VERSION}-binaries"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Tag $TAG already exists."
+            exit 1
+          fi
+
+          gh release create "$TAG" bin/*.zip \
+            --target "${{ github.sha }}" \
+            --title "Binaries for LiteRT-LM ${LITERTLM_VERSION}" \
+            --notes "" --draft
