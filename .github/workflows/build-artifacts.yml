@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       platform:
-        description: 'Platform(s) to build'
+        description: 'Jobs to run. Never exclude any job except for testing.'
         required: true
         type: choice
         options:
@@ -100,6 +100,31 @@ jobs:
         include-hidden-files: true
         if-no-files-found: error
 
+    - name: Build NPU Dispatchers
+      shell: bash
+      run: |
+        cd Native/LiteRT-LM
+        TARGET_DIR="../../npu-bin"
+
+        ANE_MAC_ARM64="${TARGET_DIR}/ANE/macOS/arm64"
+        mkdir -p $ANE_MAC_ARM64
+
+        bazel build -c opt --config=macos_arm64 @litert//litert/vendors/apple_coreai/dispatch:libLiteRtDispatch_AppleCoreAI_dylib
+        cp bazel-bin/external/litert/litert/vendors/apple_coreai/dispatch/libLiteRtDispatch_AppleCoreAI.dylib $ANE_MAC_ARM64
+
+        ANE_IOS_ARM64="${TARGET_DIR}/ANE/iOS/arm64"
+        mkdir -p $ANE_IOS_ARM64
+
+        bazel build -c opt --config=ios_arm64 @litert//litert/vendors/apple_coreai/dispatch:build_libLiteRtDispatch_AppleCoreAI_framework
+        unzip bazel-bin/external/litert/litert/vendors/apple_coreai/dispatch/build_libLiteRtDispatch_AppleCoreAI_framework.zip -d $ANE_IOS_ARM64
+
+    - uses: actions/upload-artifact@v7
+      with:
+        name: AppleNPU
+        path: npu-bin/
+        include-hidden-files: true
+        if-no-files-found: error
+
   build-windows:
     if: ${{ inputs.platform == 'all' || inputs.platform == 'windows' }}
     runs-on: windows-latest
@@ -187,6 +212,81 @@ jobs:
         include-hidden-files: true
         if-no-files-found: error
 
+    - name: Build NPU Dispatchers
+      shell: pwsh
+      run: |
+        $DRIVE = $env:GITHUB_WORKSPACE.Substring(0, 2)
+        $BAZEL_OUT = "$DRIVE\bzl"
+
+        $env:JAVA_HOME = $env:JAVA_HOME_21_X64
+        $env:BAZEL_SH = "C:\Program Files\Git\bin\bash.exe"
+        $env:BAZEL_VS = "C:\Program Files\Microsoft Visual Studio\18\Enterprise"
+        $env:BAZEL_VC = "C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC"
+
+        cd Native\LiteRT-LM
+        $TARGET_DIR = "..\..\npu-bin"
+
+        $OPENVINO_X64 = "${TARGET_DIR}\OpenVINO\Windows\x86_64"
+        New-Item -ItemType Directory -Path $OPENVINO_X64 -Force | Out-Null
+
+        $OPENVINO_BIN = "$BAZEL_OUT\external\intel_openvino\openvino\runtime\bin\intel64\Release"
+        $OPENVINO_TBB_BIN = "$BAZEL_OUT\external\intel_openvino\openvino\runtime\3rdparty\tbb\bin"
+        $OPENVINO_DOCS = "$BAZEL_OUT\external\intel_openvino\openvino\docs"
+
+        bazelisk --output_base="$BAZEL_OUT" build --config=windows_x86_64 @litert//litert/vendors/intel_openvino/dispatch:LiteRtDispatch
+        cp $OPENVINO_BIN\openvino.dll $OPENVINO_X64
+        cp $OPENVINO_BIN\openvino_intel_npu_plugin.dll $OPENVINO_X64
+        cp $OPENVINO_BIN\openvino_intel_npu_compiler.dll $OPENVINO_X64
+        cp $OPENVINO_BIN\openvino_intel_npu_compiler_loader.dll $OPENVINO_X64
+        cp $OPENVINO_BIN\openvino_intel_npu_vm_runtime.dll $OPENVINO_X64
+        cp $OPENVINO_BIN\openvino_tensorflow_lite_frontend.dll $OPENVINO_X64
+        cp $OPENVINO_TBB_BIN\tbb12.dll $OPENVINO_X64
+        cp $OPENVINO_TBB_BIN\tbbbind_2_5.dll $OPENVINO_X64
+        cp $OPENVINO_TBB_BIN\tbbmalloc.dll $OPENVINO_X64
+        cp $OPENVINO_TBB_BIN\tbbmalloc_proxy.dll $OPENVINO_X64
+        cp -Recurse $OPENVINO_DOCS\licensing $OPENVINO_X64
+        cp bazel-bin\external\litert\litert\vendors\intel_openvino\dispatch\LiteRtDispatch*.dll $OPENVINO_X64
+
+        $QAIRT_ARM64 = "${TARGET_DIR}\QAIRT\Windows\arm64"
+        New-Item -ItemType Directory -Path $QAIRT_ARM64 -Force | Out-Null
+
+        $QAIRT_TARGET = bazelisk --output_base="$BAZEL_OUT" query --output=build //external:qairt
+        if ($LASTEXITCODE -ne 0) {
+          throw "Failed to resolve QAIRT SDK target //external:qairt"
+        }
+
+        $QAIRT_SDK_LINK = ($QAIRT_TARGET |
+          Select-String -Pattern 'https://[^"]+\.zip' |
+          ForEach-Object { $_.Matches.Value } |
+          Select-Object -First 1)
+        if (-not $QAIRT_SDK_LINK) {
+          throw "Failed to parse QAIRT SDK target for URL."
+        }
+
+        bazelisk --output_base="$BAZEL_OUT" build --config=windows_arm64 @litert//litert/vendors/qualcomm/dispatch:LiteRtDispatch_Qualcomm
+        cp bazel-bin\external\litert\litert\vendors\qualcomm\dispatch\LiteRtDispatch*.dll $QAIRT_ARM64
+        @"
+        To use Qualcomm acceleration in your app, you need to download the QAIRT SDK from Qualcomm:
+        $QAIRT_SDK_LINK
+
+        Extract the zip, and copy these files to the same directory as this dispatcher:
+
+        cp qairt/[version]/lib/aarch64-windows-msvc/QnnHtp*Stub.dll   [Same directory as the dispatcher]
+        cp qairt/[version]/lib/aarch64-windows-msvc/QnnHtp.dll        [Same directory as the dispatcher]
+        cp qairt/[version]/lib/aarch64-windows-msvc/QnnSystem.dll     [Same directory as the dispatcher]
+        cp qairt/[version]/lib/aarch64-windows-msvc/QnnHtpPrepare.dll [Same directory as the dispatcher]
+        cp qairt/[version]/lib/hexagon-*/unsigned/libQnnHtp*Skel.so   [Same directory as the dispatcher]
+
+        You may have to set the ADSP_LIBRARY_PATH environment variable to the folder containing these binaries at runtime.
+        "@ | Set-Content -Path "$QAIRT_ARM64\README.txt" -Encoding utf8
+
+    - uses: actions/upload-artifact@v7
+      with:
+        name: WindowsNPU
+        path: npu-bin/
+        include-hidden-files: true
+        if-no-files-found: error
+
   build-linux-x64:
     if: ${{ inputs.platform == 'all' || inputs.platform == 'linux-x64' }}
     runs-on: ubuntu-24.04
@@ -241,6 +341,72 @@ jobs:
       with:
         name: LinuxX64
         path: bin/
+        include-hidden-files: true
+        if-no-files-found: error
+
+    - name: Setup NDK
+      id: setup-ndk
+      uses: nttld/setup-ndk@v1
+      with:
+        ndk-version: r28c
+        add-to-path: false
+
+    - name: Export NDK_HOME
+      shell: bash
+      env:
+        NDK_PATH: ${{ steps.setup-ndk.outputs.ndk-path }}
+      run: echo "ANDROID_NDK_HOME=$NDK_PATH" >> $GITHUB_ENV
+
+    - name: Build NPU Dispatchers
+      shell: bash
+      run: |
+        cd Native/LiteRT-LM
+        TARGET_DIR="../../npu-bin"
+
+        QAIRT_ARM64="${TARGET_DIR}/QAIRT/Android/arm64"
+        mkdir -p $QAIRT_ARM64
+
+        QAIRT_SDK_LINK=$(bazel query --output=build //external:qairt | grep -Eo 'https://[^"]+\.zip')
+
+        bazel build --config=android_arm64 @litert//litert/vendors/qualcomm/dispatch:dispatch_api_so
+        cp bazel-bin/external/litert/litert/vendors/qualcomm/*/*.so $QAIRT_ARM64
+        cat <<EOF > "${QAIRT_ARM64}/README.txt"
+        To use Qualcomm acceleration in your app, you need to download the QAIRT SDK from Qualcomm:
+        $QAIRT_SDK_LINK
+
+        Extract the zip, and copy these files to the same directory as this dispatcher:
+
+        cp qairt/[version]/lib/aarch64-android/libQnnHtp*Stub.so    [Same directory as the dispatcher]
+        cp qairt/[version]/lib/aarch64-android/libQnnHtp.so         [Same directory as the dispatcher]
+        cp qairt/[version]/lib/aarch64-android/libQnnSystem.so      [Same directory as the dispatcher]
+        cp qairt/[version]/lib/aarch64-android/libQnnHtpPrepare.so  [Same directory as the dispatcher]
+        cp qairt/[version]/lib/hexagon-*/unsigned/libQnnHtp*Skel.so [Same directory as the dispatcher]
+
+        You may have to set the ADSP_LIBRARY_PATH environment variable to the folder containing these binaries at runtime.
+        EOF
+
+        TENSOR_ARM64="${TARGET_DIR}/Tensor/Android/arm64"
+        mkdir -p $TENSOR_ARM64
+
+        bazel build --config=android_arm64 @litert//litert/vendors/google_tensor/dispatch:dispatch_api_so
+        cp bazel-bin/external/litert/litert/vendors/google_tensor/*/*.so $TENSOR_ARM64
+
+        NEUROPILOT_ARM64="${TARGET_DIR}/NeuroPilot/Android/arm64"
+        mkdir -p $NEUROPILOT_ARM64
+
+        bazel build --config=android_arm64 @litert//litert/vendors/mediatek/dispatch:dispatch_api_so
+        cp bazel-bin/external/litert/litert/vendors/mediatek/*/*.so $NEUROPILOT_ARM64
+
+        LITECORE_ARM64="${TARGET_DIR}/LiteCore/Android/arm64"
+        mkdir -p $LITECORE_ARM64
+
+        bazel build --config=android_arm64 @litert//litert/vendors/samsung/dispatch:dispatch_api_so
+        cp bazel-bin/external/litert/litert/vendors/samsung/*/*.so $LITECORE_ARM64
+
+    - uses: actions/upload-artifact@v7
+      with:
+        name: AndroidNPU
+        path: npu-bin/
         include-hidden-files: true
         if-no-files-found: error
 
