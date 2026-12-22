@@ -53,7 +53,27 @@ Technically, all native functions can fail, so every operation *can* throw a `Li
 - Android (x86_64), Windows (arm64), and Linux (arm64) have not been tested but are handled the same way as their other architecture's binaries.
 - macOS uses Metal GPU acceleration instead of LiteRT-LM's WebGPU default.
 
+#### NPU Dispatch
+
+Starting with UAI.LiteRTLM v3.1.0, pre-build dispatch binaries for NPU acceleration
+can be downloaded from the "Binaries for LiteRT-LM" release tags.
+
+You will have to package these binaries with your app, along with any dependant binaries
+that may need to be downloaded separately due to licensing issues (like Qualcomm AIRT libraries).
+Then, during engine creation, you have to set the path to the dispatch and dependant binaries.
+
 #### LiteRT-LM Notes
+
+# [v0.21.0](#tab/litert-lm-notes-v0210)
+
+There are no patches for this release.
+
+NPU Dispatch binaries:
+| OS                    | Supported NPUs                                                                               | Download                                                                                               |
+| --------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Android (arm64)       | Samsung Exynos AI LiteCore<br/>MediaTek NeuroPilot<br/>Qualcomm AI Runtime<br/>Google Tensor | [Release](https://github.com/Uralstech/UAI.LiteRTLM/releases/download/v0.21.0-binaries/AndroidNPU.zip) |
+| macOS & iOS (arm64)   | Apple Neural Engine (CoreAI)                                                                 | [Release](https://github.com/Uralstech/UAI.LiteRTLM/releases/download/v0.21.0-binaries/AppleNPU.zip)   |
+| Windows (x64, arm64)  | Intel OpenVINO<br/>Qualcomm AI Runtime                                                       | [Release](https://github.com/Uralstech/UAI.LiteRTLM/releases/download/v0.21.0-binaries/WindowsNPU.zip) |
 
 # [v0.20.2](#tab/litert-lm-notes-v0202)
 
@@ -115,6 +135,8 @@ private async Awaitable RunConversation()
         ? SpeculativeDecodingMode.On : SpeculativeDecodingMode.Off);
     
     using EngineSettings engineSettings = new(modelPath, BackendNames.GPU);
+    // engineSettings.SetLiteRTDispatchLibDir("path/to/dispatcher"); // Set the path to the NPU dispatch binary here.
+
     engineSettings.SetSpeculativeDecodingConfig(speculativeDecodingConfig);
     engineSettings.SetCacheDir(cacheDir);
     engineSettings.EnableBenchmark();
