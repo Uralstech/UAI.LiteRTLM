@@ -351,8 +351,8 @@ jobs:
 
         Extract the zips, and copy these files to the same directory as this dispatcher:
 
-        cp cuda_cudart-windows-x86_64-$CUDART_VERSION-archive\cuda_cudart-windows-x86_64-$CUDART_VERSION-archive\bin\cudart64_12.dll                                  [Same directory as the dispatcher]
-        cp TensorRT-RTX-$TENSORRT_VERSION-Windows-amd64-cuda-12.9-Release-external\TensorRT-RTX-$TENSORRT_VERSION\bin\tensorrt_rtx_$TENSORRT_MAIN_VERSION_USCORE.dll  [Same directory as the dispatcher]
+        cp cuda_cudart-windows-x86_64-$CUDART_VERSION-archive\bin\cudart64_12.dll             [Same directory as the dispatcher]
+        cp TensorRT-RTX-$TENSORRT_VERSION\bin\tensorrt_rtx_$TENSORRT_MAIN_VERSION_USCORE.dll  [Same directory as the dispatcher]
 
         You may have to add the folder containing these binaries to PATH or preload them at runtime.
         "@ | Set-Content -Path "$TENSORRT_X64\README.txt" -Encoding utf8
@@ -438,7 +438,7 @@ jobs:
       shell: bash
       run: |
         cd Native/LiteRT-LM
-        TARGET_DIR="../../npu-bin"
+        TARGET_DIR="../../android-npu-bin"
 
         QAIRT_ARM64="${TARGET_DIR}/QAIRT/Android/arm64"
         mkdir -p $QAIRT_ARM64
@@ -483,7 +483,64 @@ jobs:
     - uses: actions/upload-artifact@v7
       with:
         name: AndroidNPU
-        path: npu-bin/
+        path: android-npu-bin/
+        include-hidden-files: true
+        if-no-files-found: error
+        
+    - name: Clone LiteRT
+      shell: bash
+      run: |
+        cd Native/LiteRT-LM
+
+        LITERT_REF=$(grep -Po '(?<=^LITERT_REF = ")[a-zA-Z0-9]+(?="$)' WORKSPACE)
+
+        cd ..
+
+        git clone --revision $LITERT_REF https://github.com/google-ai-edge/LiteRT.git
+
+    - name: Build TensorRT-RTX Dispatcher and Compiler
+      shell: bash
+      run: |
+        cd Native/LiteRT
+        TARGET_DIR="../../linux-npu-bin"
+
+        TENSORRT_X64="${TARGET_DIR}/TensorRT/Linux/x86_64"
+        mkdir -p $TENSORRT_X64
+
+        TENSORRT_VERSION=$(grep -oP '(?<=tensorrt-rtx-cu12-libs==)[0-9\.]+(?=;\s*\{_CUDA_12_HOSTS\})' ci/tools/python/vendor_sdk/nvidia/setup.py)
+
+        TENSORRT_MAIN_VERSION=$(echo $TENSORRT_VERSION | grep -oP '[0-9]+\.[0-9]+' | head -n1)
+        TENSORRT_MAIN_PLUS_VERSION=$(echo $TENSORRT_VERSION | grep -oP '[0-9]+\.[0-9]+\.[0-9]+' | head -n1)
+        TENSORRT_MAIN_VERSION_USCORE=$(echo $TENSORRT_MAIN_VERSION | tr '.' '_')
+
+        TENSORRT_LINK="https://developer.nvidia.com/downloads/trt/rtx_sdk/secure/$TENSORRT_MAIN_VERSION/tensorrt-rtx-$TENSORRT_VERSION-linux-x86_64-cuda-12.9-release-external.tar.zst"
+
+        CUDART_VERSION=$(grep -oP '(?<=nvidia-cuda-runtime-cu12==)[0-9\.]+(?=;\s*\{_CUDA_12_HOSTS\})' ci/tools/python/vendor_sdk/nvidia/setup.py)
+
+        CUDART_LINK="https://developer.download.nvidia.com/compute/cuda/redist/cuda_cudart/linux-x86_64/cuda_cudart-linux-x86_64-$CUDART_VERSION-archive.tar.xz"
+
+        bazel build litert/vendors/nvidia/dispatch:dispatch_api_so
+        cp bazel-bin/litert/vendors/nvidia/dispatch/libLiteRtDispatch*.so $TENSORRT_X64
+
+        bazel build litert/vendors/nvidia/compiler:compiler_plugin_so
+        cp bazel-bin/litert/vendors/nvidia/compiler/libLiteRtCompilerPlugin*.so $TENSORRT_X64
+        cat <<EOF > "${TENSORRT_X64}/README.txt"
+        To use TensorRT for RTX acceleration in your app, you need to download the CUDA Runtime and TensorRT for RTX redistributables from Nvidia:
+        $TENSORRT_LINK
+        $CUDART_LINK
+
+        Extract the zips, and copy these files to the same directory as this dispatcher:
+
+        cp cuda_cudart-linux-x86_64-$CUDART_VERSION-archive/lib/libcudart.so.$CUDART_VERSION  [Same directory as the dispatcher]/libcudart.so.12
+        cp TensorRT-RTX-$TENSORRT_VERSION/lib/libtensorrt_rtx.so.$TENSORRT_MAIN_PLUS_VERSION  [Same directory as the dispatcher]/libtensorrt_rtx.so.1
+
+        You may have to add the folder containing these binaries to LD_LIBRARY_PATH or preload them at runtime.
+        EOF
+        
+    - uses: actions/upload-artifact@v7
+      with:
+        name: LinuxNPU
+        path: linux-npu-bin/
         include-hidden-files: true
         if-no-files-found: error
 
