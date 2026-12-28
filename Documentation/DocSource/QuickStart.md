@@ -74,6 +74,8 @@ NPU Dispatch binaries:
 | Android (arm64)       | Samsung Exynos AI LiteCore<br/>MediaTek NeuroPilot<br/>Qualcomm AI Runtime<br/>Google Tensor | [Release](https://github.com/Uralstech/UAI.LiteRTLM/releases/download/v0.21.0-binaries/AndroidNPU.zip) |
 | macOS & iOS (arm64)   | Apple Neural Engine (CoreAI)                                                                 | [Release](https://github.com/Uralstech/UAI.LiteRTLM/releases/download/v0.21.0-binaries/AppleNPU.zip)   |
 | Windows (x64, arm64)  | Intel OpenVINO<br/>Qualcomm AI Runtime                                                       | [Release](https://github.com/Uralstech/UAI.LiteRTLM/releases/download/v0.21.0-binaries/WindowsNPU.zip) |
+| Windows (x64) (new)   | **Nvidia TensorRT for RTX**<br/>Intel OpenVINO<br/>Qualcomm AI Runtime                       | [Action](https://github.com/Uralstech/UAI.LiteRTLM/actions/runs/52377151257/artifacts/18095379404)     |
+| Linux (x64) (new)     | **Nvidia TensorRT for RTX**                                                                  | [Action](https://github.com/Uralstech/UAI.LiteRTLM/actions/runs/52377151257/artifacts/18085228602)     |
 
 # [v0.20.2](#tab/litert-lm-notes-v0202)
 
