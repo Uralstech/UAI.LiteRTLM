@@ -2,17 +2,22 @@ name: Build Artifacts
 on:
   workflow_dispatch:
     inputs:
-      platform:
-        description: 'Jobs to run. Never exclude any job except for testing.'
-        required: true
-        type: choice
-        options:
-          - all
-          - apple-android
-          - windows
-          - linux-x64
-          - linux-arm64
-        default: all
+      run_apple_android:
+        type: boolean
+        default: true
+
+      run_windows:
+        type: boolean
+        default: true
+
+      run_linux_x64:
+        type: boolean
+        default: true
+
+      run_linux_arm64:
+        type: boolean
+        default: true
+
       litertlm_version:
         description: 'Target LiteRT-LM version being built'
         required: false
@@ -25,7 +30,7 @@ concurrency:
 
 jobs:
   build-apple-android:
-    if: ${{ inputs.platform == 'all' || inputs.platform == 'apple-android' }}
+    if: inputs.run_apple_android
     runs-on: xcode-27
     steps:
     - name: Checkout
@@ -126,7 +131,7 @@ jobs:
         if-no-files-found: error
 
   build-windows:
-    if: ${{ inputs.platform == 'all' || inputs.platform == 'windows' }}
+    if: inputs.run_windows
     runs-on: windows-latest
     steps:
     - name: Enable Long Paths
@@ -338,6 +343,7 @@ jobs:
 
         $env:BAZEL_VC_FULL_VERSION = "$MSVC_1444"
         $env:NVCC_PREPEND_FLAGS = "--use-local-env"
+        Remove-Item Env:ANDROID_NDK_HOME -ErrorAction SilentlyContinue
 
         bazelisk --output_base=$BAZEL_OUT build --action_env=PATH --action_env=INCLUDE --action_env=LIB --action_env=NVCC_PREPEND_FLAGS litert/vendors/nvidia/dispatch:dispatch_api_so
         cp bazel-bin\litert\vendors\nvidia\dispatch\libLiteRtDispatch*.so $TENSORRT_X64
@@ -365,7 +371,7 @@ jobs:
         if-no-files-found: error
 
   build-linux-x64:
-    if: ${{ inputs.platform == 'all' || inputs.platform == 'linux-x64' }}
+    if: inputs.run_linux_x64
     runs-on: ubuntu-24.04
     steps:
     - name: Checkout
@@ -545,7 +551,7 @@ jobs:
         if-no-files-found: error
 
   build-linux-arm64:
-    if: ${{ inputs.platform == 'all' || inputs.platform == 'linux-arm64' }}
+    if: inputs.run_linux_arm64
     runs-on: ubuntu-24.04-arm
     steps:
     - name: Checkout
