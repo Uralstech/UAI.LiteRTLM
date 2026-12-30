@@ -85,7 +85,7 @@ jobs:
         
     - name: Deploy to GitHub Pages
       id: deployment
-      uses: actions/deploy-pages@v4
+      uses: actions/deploy-pages@v5
       with:
         artifact_name: docfx-upload
 
@@ -93,7 +93,7 @@ jobs:
       run: git clean -fdx
 
     - name: Pack UPM package
-      uses: RageAgainstThePixel/upm-release@v2
+      uses: RageAgainstThePixel/upm-release@v3
       with:
           organization-id: ${{ secrets.UNITY_ORG_ID }}
           upm-service-account-key-id: ${{ secrets.UPM_SERVICE_ACCOUNT_KEY_ID }}
